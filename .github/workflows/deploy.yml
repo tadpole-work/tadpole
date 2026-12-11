@@ -63,11 +63,19 @@ jobs:
     needs: images
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Dokploy to pull the new images
+      - name: Tell Dokploy to pull and deploy the new images
         env:
-          BACKEND: ${{ secrets.DOKPLOY_WEBHOOK_BACKEND }}
-          FRONTEND: ${{ secrets.DOKPLOY_WEBHOOK_FRONTEND }}
+          URL: ${{ secrets.DOKPLOY_URL }}
+          KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          BACKEND: ${{ secrets.DOKPLOY_BACKEND_COMPOSE_ID }}
+          FRONTEND: ${{ secrets.DOKPLOY_FRONTEND_APP_ID }}
         run: |
-          for hook in "$BACKEND" "$FRONTEND"; do
-            [ -n "$hook" ] && curl -fsSL -X POST "$hook" && echo " deploy triggered"
-          done
+          set -e
+          curl -fsSL -X POST "$URL/api/compose.deploy" \
+            -H "x-api-key: $KEY" -H "Content-Type: application/json" \
+            -d "{\"composeId\":\"$BACKEND\"}"
+          echo " backend queued"
+          curl -fsSL -X POST "$URL/api/application.deploy" \
+            -H "x-api-key: $KEY" -H "Content-Type: application/json" \
+            -d "{\"applicationId\":\"$FRONTEND\"}"
+          echo " frontend queued"

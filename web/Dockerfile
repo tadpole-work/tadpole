@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /web
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./

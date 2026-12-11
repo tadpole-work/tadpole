@@ -1,4 +1,4 @@
-FROM golang:1.27 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 ENV GODEBUG=http2client=0 GOFLAGS=-mod=readonly
@@ -8,8 +8,11 @@ COPY cmd ./cmd
 COPY internal ./internal
 COPY seeds ./seeds
 ARG VERSION=dev
+ARG TARGETOS
+ARG TARGETARCH
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
-    mkdir /data && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/tadpole ./cmd/tadpole
+    mkdir /data && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/tadpole ./cmd/tadpole
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/tadpole /tadpole
