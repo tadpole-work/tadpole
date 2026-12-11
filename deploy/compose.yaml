@@ -1,6 +1,6 @@
 services:
   tadpole:
-    build: ..
+    image: docker.io/wendoj/tadpole:latest
     command: ["serve"]
     env_file: .env
     environment:
