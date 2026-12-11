@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Allo";
+        src: url("../public/fonts/allo.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "Geist Mono";
+        src: url("../public/fonts/geist-mono.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+      }
+      body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 56px;
+        padding: 96px;
+        font-family: "Allo", sans-serif;
+        color: #16181d;
+        background: #f7f7f5;
+        overflow: hidden;
+      }
+      .glow {
+        position: absolute;
+        top: -340px;
+        right: -220px;
+        width: 760px;
+        height: 760px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(59, 166, 241, 0.26), transparent 62%);
+        filter: blur(10px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+      }
+      .brand svg {
+        width: 52px;
+        height: 52px;
+      }
+      .brand span {
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .badge {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 42px;
+        padding: 0 10px 0 18px;
+        border: 1px solid #e3e4e1;
+        border-radius: 999px;
+        background: #fff;
+        font-size: 20px;
+        font-weight: 500;
+      }
+      .badge .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #37ab54;
+        box-shadow: 0 0 0 4px rgba(55, 171, 84, 0.2);
+      }
+      .badge .tag {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #efefec;
+        font-family: "Geist Mono", monospace;
+        font-size: 15px;
+        color: #646870;
+      }
+      h1 {
+        position: relative;
+        font-size: 116px;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        font-weight: 700;
+        max-width: 15ch;
+      }
+      h1 .hl {
+        position: relative;
+        color: #1b7fcf;
+        white-space: nowrap;
+      }
+      h1 .hl::before {
+        content: "";
+        position: absolute;
+        inset: 0.22em -0.06em 0.12em;
+        z-index: -1;
+        border-radius: 0.16em;
+        background: #e3f1fd;
+      }
+      .foot {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 24px;
+        color: #646870;
+      }
+      .cmd {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        border: 1px solid #e3e4e1;
+        border-radius: 12px;
+        background: #fff;
+        font-family: "Geist Mono", monospace;
+        font-size: 20px;
+        color: #16181d;
+      }
+      .cmd .p {
+        color: #646870;
+      }
+      .sources {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sources img {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid #e3e4e1;
+        background: #fff;
+        object-fit: contain;
+        padding: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow"></div>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tadpole">
+        <title>tadpole</title>
+        <rect width="32" height="32" rx="8" fill="#f7f7f5" />
+        <path fill="#16181d" d="M13 11.5C9 10.5 7.5 17 3.5 15.5 2 15 1.2 17.2 2.6 18.2 7 21.5 9.5 17.5 13 20.5Z" />
+        <circle cx="19.5" cy="16" r="9" fill="#16181d" />
+        <circle cx="22.6" cy="12.6" r="3" fill="#f7f7f5" />
+        <circle cx="23.4" cy="12.4" r="1.5" fill="#16181d" />
+      </svg>
+      <span>tadpole</span>
+    </div>
+    <h1>The job crawler <span class="hl">your&nbsp;agent</span> can drive.</h1>
+  </body>
+</html>

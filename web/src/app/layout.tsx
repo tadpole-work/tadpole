@@ -9,6 +9,24 @@ export const metadata: Metadata = {
   title: { default: "tadpole: an open-source job crawler for your AI agent", template: "%s · tadpole" },
   description:
     "Crawl employers' own job boards on your machine, search them from Claude over MCP, and apply with your approval.",
+  openGraph: {
+    type: "website",
+    siteName: "tadpole",
+    url: "https://tadpole.work",
+    title: "tadpole: an open-source job crawler for your AI agent",
+    description:
+      "Crawl employers' own job boards on your machine, search them from Claude over MCP, and apply with your approval.",
+    images: [
+      { url: "/og.png", width: 1200, height: 630, alt: "tadpole — the job crawler your agent can drive" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "tadpole: an open-source job crawler for your AI agent",
+    description:
+      "Crawl employers' own job boards on your machine, search them from Claude over MCP, and apply with your approval.",
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
