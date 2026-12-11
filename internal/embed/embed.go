@@ -17,6 +17,7 @@ const (
 	Dimensions     = 384
 	MaxQueryLength = 512
 	quantScale     = 127
+	maxClientBatch = 32
 )
 
 type Embedder interface {
@@ -38,6 +39,19 @@ func (t TEI) Model() string {
 }
 
 func (t TEI) Embed(ctx context.Context, texts []string) ([][]float32, error) {
+	out := make([][]float32, 0, len(texts))
+	for start := 0; start < len(texts); start += maxClientBatch {
+		end := min(start+maxClientBatch, len(texts))
+		vectors, err := t.embedBatch(ctx, texts[start:end])
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, vectors...)
+	}
+	return out, nil
+}
+
+func (t TEI) embedBatch(ctx context.Context, texts []string) ([][]float32, error) {
 	body, _ := json.Marshal(map[string]any{"inputs": texts, "normalize": true, "truncate": true})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.BaseURL+"/embed", bytes.NewReader(body))
 	if err != nil {

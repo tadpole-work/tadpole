@@ -36,3 +36,36 @@ func TestTEIClient(t *testing.T) {
 		t.Fatalf("%v %v", vecs, err)
 	}
 }
+
+func TestTEIChunksLargeBatches(t *testing.T) {
+	var maxSeen int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct{ Inputs []string }
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		if len(body.Inputs) > maxClientBatch {
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			return
+		}
+		if len(body.Inputs) > maxSeen {
+			maxSeen = len(body.Inputs)
+		}
+		out := make([][]float32, len(body.Inputs))
+		for i := range out {
+			out[i] = []float32{1}
+		}
+		_ = json.NewEncoder(w).Encode(out)
+	}))
+	defer srv.Close()
+
+	texts := make([]string, 70)
+	vecs, err := TEI{BaseURL: srv.URL}.Embed(context.Background(), texts)
+	if err != nil {
+		t.Fatalf("expected chunked success, got %v", err)
+	}
+	if len(vecs) != len(texts) {
+		t.Fatalf("want %d vectors, got %d", len(texts), len(vecs))
+	}
+	if maxSeen > maxClientBatch {
+		t.Fatalf("a request exceeded the client batch cap: %d", maxSeen)
+	}
+}
