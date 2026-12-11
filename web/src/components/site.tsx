@@ -1,33 +1,8 @@
 import { Logo } from "./mascot";
-import { ButtonLink, Icon } from "./ui";
 
 export const repo = "https://github.com/wendoj/tadpole";
 export const docs = `${repo}#readme`;
 export const installCommand = "go install github.com/wendoj/tadpole/cmd/tadpole@latest";
-
-export function SiteNav() {
-  return (
-    <header className="wrap">
-      <nav className="site-nav" aria-label="Main">
-        <Logo />
-        <div className="links">
-          <a href="/#how-it-works">Features</a>
-          <a href="/#pricing">Pricing</a>
-          <a href={docs}>Docs</a>
-        </div>
-        <div className="end">
-          <a className="github" href={repo}>
-            <Icon name="github" />
-            GitHub
-          </a>
-          <ButtonLink tone="solid" size="sm" href="/#pricing">
-            Get the feed
-          </ButtonLink>
-        </div>
-      </nav>
-    </header>
-  );
-}
 
 export function SiteFooter() {
   return (

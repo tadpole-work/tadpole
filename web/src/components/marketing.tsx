@@ -1,22 +1,11 @@
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
 
-export function StepCard({
-  number,
-  title,
-  text,
-  children,
-}: {
-  number: string;
-  title: string;
-  text: string;
-  children: ReactNode;
-}) {
+export function StepCard({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <div className="step-card">
       <div className="snippet">{children}</div>
       <div className="text">
-        <span className="number">{number}</span>
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
@@ -38,15 +27,6 @@ export function DitherGlow({
       <span className="layer" />
       <span className="layer" />
     </div>
-  );
-}
-
-export function TabItem({ icon, label, active = false }: { icon: string; label: string; active?: boolean }) {
-  return (
-    <span className="tab-item" data-active={active}>
-      <Icon name={icon} />
-      {label}
-    </span>
   );
 }
 
@@ -80,15 +60,6 @@ export function TrustItem({ icon, title, text }: { icon: string; title: string; 
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
-    </div>
-  );
-}
-
-export function StatBlock({ number, label }: { number: string; label: string }) {
-  return (
-    <div className="stat">
-      <div className="number">{number}</div>
-      <div className="label">{label}</div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button, Chip, DotSeparator, Icon, StatusChip } from "./ui";
+import { Chip, DotSeparator, Icon, StatusChip } from "./ui";
 
 export function UserBubble({ children }: { children: ReactNode }) {
   return (
@@ -94,7 +94,6 @@ export function ApprovalCard({
   fields,
   attachment,
   attachmentNote = "CV · 142 KB",
-  note,
 }: {
   logo: string;
   title: string;
@@ -104,7 +103,6 @@ export function ApprovalCard({
   fields: Field[];
   attachment: string;
   attachmentNote?: string;
-  note: string;
 }) {
   return (
     <section className="approval" aria-label={`Application for ${title}`}>
@@ -132,17 +130,6 @@ export function ApprovalCard({
         <code>{attachment}</code>
         <span>{attachmentNote}</span>
       </div>
-      <footer>
-        <p className="note">{note}</p>
-        <div className="actions">
-          <Button tone="secondary" tabIndex={-1}>
-            Edit
-          </Button>
-          <Button tone="primary" tabIndex={-1}>
-            Approve and send
-          </Button>
-        </div>
-      </footer>
     </section>
   );
 }

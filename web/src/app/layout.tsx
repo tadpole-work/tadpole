@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { SiteFooter, SiteNav } from "@/components/site";
+import { SiteNav } from "@/components/nav";
+import { SiteFooter } from "@/components/site";
 import "./site.css";
 
 export const metadata: Metadata = {
