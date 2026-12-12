@@ -328,7 +328,7 @@ function FinalCallToAction() {
   return (
     <section className="final-band">
       <div className="wrap final-cta">
-        <Mascot state="searching" size="md" label="" />
+        <Mascot state="searching" size="md" ripples={false} label="" />
         <h2>Start crawling.</h2>
         <p>One command, then ask your agent.</p>
         <CommandBlock command={installCommand} />
