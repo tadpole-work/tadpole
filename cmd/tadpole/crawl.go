@@ -49,7 +49,7 @@ func runCrawl(ctx context.Context, e *env, args []string) error {
 	}
 	defer st.Close()
 
-	if added, err := seedIfEmpty(ctx, st); err != nil {
+	if added, err := e.seed(ctx, st); err != nil {
 		return err
 	} else if added > 0 {
 		fmt.Fprintf(e.stderr, "added %d employers from the community seed list\n", added)

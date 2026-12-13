@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"strings"
 	"time"
 
 	"tadpole.work/tadpole/pkg/breaker"
@@ -100,6 +101,34 @@ func seedIfEmpty(ctx context.Context, st *store.Store) (int, error) {
 		return 0, err
 	}
 	return st.AddCompanies(ctx, community)
+}
+
+func (e *env) seed(ctx context.Context, st *store.Store) (int, error) {
+	added, err := seedIfEmpty(ctx, st)
+	if err != nil {
+		return 0, err
+	}
+	home, err := e.home()
+	if err != nil {
+		return 0, err
+	}
+	user, err := seeds.LoadUser(home)
+	if err != nil {
+		return 0, err
+	}
+	fromUser, err := st.AddCompanies(ctx, user.Seeds)
+	if err != nil {
+		return 0, err
+	}
+	if len(user.NotCrawlable) > 0 {
+		names := make([]string, 0, len(user.NotCrawlable))
+		for _, emp := range user.NotCrawlable {
+			names = append(names, fmt.Sprintf("%s (%s)", emp.Name, emp.ATS))
+		}
+		fmt.Fprintf(e.stderr, "%s lists %d employers on systems tadpole can't crawl yet: %s\n",
+			seeds.UserFileName, len(names), strings.Join(names, ", "))
+	}
+	return added + fromUser, nil
 }
 
 func leaseOwner() string {

@@ -1,0 +1,15 @@
+employers:
+  - name: Example Startup
+    ats: greenhouse
+    board: examplestartup
+    sectors: [tech]
+  - name: Example Fintech
+    ats: ashby
+    board: examplefintech
+  - name: Example Bank
+    ats: workday
+    board: examplebank/wd3/Early_Careers
+    careers_url: https://examplebank.wd3.myworkdayjobs.com/Early_Careers
+  - name: Example Agency
+    ats: in-house
+    careers_url: https://careers.example.gov.uk

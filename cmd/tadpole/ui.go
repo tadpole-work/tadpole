@@ -31,7 +31,7 @@ func runUI(ctx context.Context, e *env, args []string) error {
 		return err
 	}
 	defer st.Close()
-	if _, err := seedIfEmpty(ctx, st); err != nil {
+	if _, err := e.seed(ctx, st); err != nil {
 		return err
 	}
 	cfg, err := config.LoadCrawl(e.getenv)
