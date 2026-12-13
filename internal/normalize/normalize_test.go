@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/fetch"
-	"github.com/wendoj/tadpole/internal/source"
+	"tadpole.work/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/source"
 )
 
 func fixtureJobs(t *testing.T, file string, src func(base string) source.Source) []source.RawJob {

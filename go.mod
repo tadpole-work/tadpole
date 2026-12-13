@@ -1,4 +1,4 @@
-module github.com/wendoj/tadpole
+module tadpole.work/tadpole
 
 go 1.27.5
 

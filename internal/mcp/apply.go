@@ -6,9 +6,9 @@ import (
 	"fmt"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/wendoj/tadpole/internal/apply"
-	"github.com/wendoj/tadpole/internal/profile"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/apply"
+	"tadpole.work/tadpole/internal/profile"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const approvalHint = "The user approves it in the tadpole dashboard (tadpole ui) or with tadpole apply approve; " +

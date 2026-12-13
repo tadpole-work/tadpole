@@ -9,7 +9,7 @@ It never crawls LinkedIn, Indeed or other aggregators. It reads only public appl
 Needs Go 1.27.
 
 ```sh
-go install github.com/wendoj/tadpole/cmd/tadpole@latest
+go install tadpole.work/tadpole/cmd/tadpole@latest
 ```
 
 ## Connect your agent

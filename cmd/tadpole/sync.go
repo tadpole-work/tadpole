@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/feed"
-	"github.com/wendoj/tadpole/internal/license"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/feed"
+	"tadpole.work/tadpole/internal/license"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const (

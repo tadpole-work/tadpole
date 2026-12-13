@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/discover"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/discover"
+	"tadpole.work/tadpole/internal/store"
 )
 
 func runDiscover(ctx context.Context, e *env, args []string) error {

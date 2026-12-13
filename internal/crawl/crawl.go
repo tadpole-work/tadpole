@@ -11,14 +11,14 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
-	"github.com/wendoj/tadpole/internal/blob"
-	"github.com/wendoj/tadpole/internal/breaker"
-	"github.com/wendoj/tadpole/internal/metrics"
-	"github.com/wendoj/tadpole/internal/normalize"
-	"github.com/wendoj/tadpole/internal/ratelimit"
-	"github.com/wendoj/tadpole/internal/source"
-	"github.com/wendoj/tadpole/internal/store"
 	"golang.org/x/sync/errgroup"
+	"tadpole.work/tadpole/internal/blob"
+	"tadpole.work/tadpole/internal/breaker"
+	"tadpole.work/tadpole/internal/metrics"
+	"tadpole.work/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/ratelimit"
+	"tadpole.work/tadpole/internal/source"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const (

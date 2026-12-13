@@ -9,14 +9,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/crawl"
-	"github.com/wendoj/tadpole/internal/embed"
-	"github.com/wendoj/tadpole/internal/feed"
-	"github.com/wendoj/tadpole/internal/license"
-	"github.com/wendoj/tadpole/internal/metrics"
-	"github.com/wendoj/tadpole/internal/server"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/crawl"
+	"tadpole.work/tadpole/internal/embed"
+	"tadpole.work/tadpole/internal/feed"
+	"tadpole.work/tadpole/internal/license"
+	"tadpole.work/tadpole/internal/metrics"
+	"tadpole.work/tadpole/internal/server"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const (

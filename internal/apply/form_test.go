@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/profile"
+	"tadpole.work/tadpole/internal/profile"
 )
 
 func fixture(t *testing.T, name string) []byte {

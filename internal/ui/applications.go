@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/wendoj/tadpole/internal/apply"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/apply"
+	"tadpole.work/tadpole/internal/store"
 )
 
 var artifactFiles = []string{"before.png", "after.png", "failed.png"}

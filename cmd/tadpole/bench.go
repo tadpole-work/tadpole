@@ -9,12 +9,12 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/bench"
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/crawl"
-	"github.com/wendoj/tadpole/internal/metrics"
-	"github.com/wendoj/tadpole/internal/store"
-	"github.com/wendoj/tadpole/seeds"
+	"tadpole.work/tadpole/internal/bench"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/crawl"
+	"tadpole.work/tadpole/internal/metrics"
+	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/seeds"
 )
 
 func runBench(ctx context.Context, e *env, args []string) error {

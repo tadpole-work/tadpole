@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/blob"
-	"github.com/wendoj/tadpole/internal/breaker"
-	"github.com/wendoj/tadpole/internal/metrics"
-	"github.com/wendoj/tadpole/internal/ratelimit"
-	"github.com/wendoj/tadpole/internal/source"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/blob"
+	"tadpole.work/tadpole/internal/breaker"
+	"tadpole.work/tadpole/internal/metrics"
+	"tadpole.work/tadpole/internal/ratelimit"
+	"tadpole.work/tadpole/internal/source"
+	"tadpole.work/tadpole/internal/store"
 )
 
 type scripted struct{ result source.Result }

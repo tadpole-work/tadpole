@@ -8,10 +8,10 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/crawl"
-	"github.com/wendoj/tadpole/internal/discover"
-	"github.com/wendoj/tadpole/internal/ui"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/crawl"
+	"tadpole.work/tadpole/internal/discover"
+	"tadpole.work/tadpole/internal/ui"
 )
 
 func runUI(ctx context.Context, e *env, args []string) error {

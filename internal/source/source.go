@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/fetch"
 )
 
 type Status string

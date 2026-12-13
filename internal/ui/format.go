@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/store"
 )
 
 var currencySymbols = map[string]string{"GBP": "£", "USD": "$", "EUR": "€"}

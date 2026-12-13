@@ -8,11 +8,11 @@ import (
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/wendoj/tadpole/internal/apply"
-	"github.com/wendoj/tadpole/internal/discover"
-	"github.com/wendoj/tadpole/internal/normalize"
-	"github.com/wendoj/tadpole/internal/profile"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/apply"
+	"tadpole.work/tadpole/internal/discover"
+	"tadpole.work/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/profile"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const UntrustedNotice = "Job titles, company names, descriptions and snippets come from third-party job boards. " +

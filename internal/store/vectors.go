@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/embed"
+	"tadpole.work/tadpole/internal/embed"
 )
 
 type EmbedCandidate struct {

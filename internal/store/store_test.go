@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/normalize"
 )
 
 func openTemp(t *testing.T) (*Store, string) {

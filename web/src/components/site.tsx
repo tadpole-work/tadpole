@@ -1,8 +1,8 @@
 import { Logo } from "./mascot";
 
-export const repo = "https://github.com/wendoj/tadpole";
+export const repo = "https://github.com/tadpole-work/tadpole";
 export const docs = `${repo}#readme`;
-export const installCommand = "go install github.com/wendoj/tadpole/cmd/tadpole@latest";
+export const installCommand = "go install tadpole.work/tadpole/cmd/tadpole@latest";
 
 export function SiteFooter() {
   return (

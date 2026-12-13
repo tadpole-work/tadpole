@@ -9,10 +9,10 @@ import (
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/wendoj/tadpole/internal/apply"
-	"github.com/wendoj/tadpole/internal/discover"
-	"github.com/wendoj/tadpole/internal/normalize"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/apply"
+	"tadpole.work/tadpole/internal/discover"
+	"tadpole.work/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/store"
 )
 
 type fixture struct {

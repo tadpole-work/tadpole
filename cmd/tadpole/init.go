@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/wendoj/tadpole/internal/clients"
+	"tadpole.work/tadpole/internal/clients"
 )
 
 var supportedClients = []string{"claude-code", "claude-desktop", "cursor", "codex"}

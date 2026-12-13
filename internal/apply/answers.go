@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/wendoj/tadpole/internal/profile"
+	"tadpole.work/tadpole/internal/profile"
 )
 
 type Draft struct {

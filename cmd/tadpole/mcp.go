@@ -15,11 +15,11 @@ import (
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/crawl"
-	"github.com/wendoj/tadpole/internal/discover"
-	tadpolemcp "github.com/wendoj/tadpole/internal/mcp"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/crawl"
+	"tadpole.work/tadpole/internal/discover"
+	tadpolemcp "tadpole.work/tadpole/internal/mcp"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const mcpTokenFile = "mcp-token"

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/embed"
-	"github.com/wendoj/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/embed"
+	"tadpole.work/tadpole/internal/normalize"
 )
 
 func TestSemanticAndHybridSearch(t *testing.T) {
