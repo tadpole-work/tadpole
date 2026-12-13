@@ -6,6 +6,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download || (sleep 5 && go mod download) || (sleep 15 && go mod download)
 COPY cmd ./cmd
 COPY internal ./internal
+COPY pkg ./pkg
 COPY seeds ./seeds
 ARG VERSION=dev
 ARG TARGETOS
