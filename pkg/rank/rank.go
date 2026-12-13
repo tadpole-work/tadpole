@@ -1,0 +1,210 @@
+package rank
+
+import (
+	"cmp"
+	"slices"
+	"strings"
+	"time"
+	"unicode"
+
+	"tadpole.work/tadpole/pkg/careers"
+	"tadpole.work/tadpole/pkg/notify"
+	"tadpole.work/tadpole/pkg/store"
+)
+
+type Profile struct {
+	YearGroup        string   `json:"yearGroup,omitempty"`
+	RoleTypes        []string `json:"roleTypes,omitempty"`
+	Keywords         []string `json:"keywords,omitempty"`
+	Locations        []string `json:"locations,omitempty"`
+	NeedsSponsorship bool     `json:"needsSponsorship,omitempty"`
+}
+
+type Feedback struct {
+	JobID     string
+	CompanyID string
+	Title     string
+	Action    notify.Action
+}
+
+type Scored struct {
+	Job     store.JobSummary
+	Score   float64
+	Reasons []string
+}
+
+type Ranker interface {
+	Rank(p Profile, history []Feedback, jobs []store.JobSummary, now time.Time) []Scored
+}
+
+const (
+	keywordInTitle    = 2.0
+	keywordInSnippet  = 0.5
+	preferredRole     = 1.5
+	locationMatch     = 1.0
+	closingSoonBoost  = 1.0
+	freshBoost        = 0.5
+	dislikedCompany   = -0.75
+	dislikedTitle     = -2.0
+	likedCompany      = 0.5
+	likedTitle        = 1.0
+	similarTitleRatio = 0.5
+	closingSoonWindow = 7 * 24 * time.Hour
+	freshWindow       = 48 * time.Hour
+)
+
+type Default struct{}
+
+func (Default) Rank(p Profile, history []Feedback, jobs []store.JobSummary, now time.Time) []Scored {
+	dismissed := map[string]bool{}
+	for _, f := range history {
+		if f.Action == notify.ActionNotForMe {
+			dismissed[f.JobID] = true
+		}
+	}
+	out := make([]Scored, 0, len(jobs))
+	for _, j := range jobs {
+		if dismissed[j.ID] || !Eligible(p, j) {
+			continue
+		}
+		out = append(out, score(p, history, j, now))
+	}
+	slices.SortStableFunc(out, func(a, b Scored) int {
+		if c := cmp.Compare(b.Score, a.Score); c != 0 {
+			return c
+		}
+		if c := compareDeadlines(a.Job.ClosesAt, b.Job.ClosesAt); c != 0 {
+			return c
+		}
+		return strings.Compare(a.Job.ID, b.Job.ID)
+	})
+	return out
+}
+
+func Eligible(p Profile, j store.JobSummary) bool {
+	if j.RoleType == "" || j.RoleType == careers.RoleNotEarly {
+		return false
+	}
+	if p.NeedsSponsorship && j.Sponsorship == careers.SponsorNo {
+		return false
+	}
+	if p.YearGroup != "" && len(j.YearEligibility) > 0 && !slices.Contains(j.YearEligibility, p.YearGroup) {
+		return false
+	}
+	return len(p.RoleTypes) == 0 || slices.Contains(p.RoleTypes, j.RoleType)
+}
+
+func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Scored {
+	s := Scored{Job: j}
+	add := func(points float64, reason string) {
+		s.Score += points
+		s.Reasons = append(s.Reasons, reason)
+	}
+	title, snippet := strings.ToLower(j.Title), strings.ToLower(j.Snippet)
+	for _, k := range p.Keywords {
+		k = strings.ToLower(strings.TrimSpace(k))
+		switch {
+		case k == "":
+		case strings.Contains(title, k):
+			add(keywordInTitle, "title mentions "+k)
+		case strings.Contains(snippet, k):
+			add(keywordInSnippet, "mentions "+k)
+		}
+	}
+	if len(p.RoleTypes) > 0 && p.RoleTypes[0] == j.RoleType {
+		add(preferredRole, "your top role type")
+	}
+	if loc, ok := matchLocation(p.Locations, j.Locations); ok {
+		add(locationMatch, "in "+loc)
+	}
+	if j.ClosesAt != nil && j.ClosesAt.After(now) && j.ClosesAt.Sub(now) <= closingSoonWindow {
+		add(closingSoonBoost, "closes soon")
+	}
+	if now.Sub(j.FirstSeenAt) <= freshWindow {
+		add(freshBoost, "new")
+	}
+	applyFeedback(&s, history, j, add)
+	return s
+}
+
+func applyFeedback(s *Scored, history []Feedback, j store.JobSummary, add func(float64, string)) {
+	words := titleWords(j.Title)
+	var companyDelta, titleDelta float64
+	for _, f := range history {
+		if f.JobID == j.ID {
+			continue
+		}
+		liked := f.Action == notify.ActionSave || f.Action == notify.ActionApplied
+		similar := overlap(words, titleWords(f.Title)) >= similarTitleRatio
+		switch {
+		case f.Action == notify.ActionNotForMe && f.CompanyID == j.CompanyID:
+			companyDelta = min(companyDelta, dislikedCompany)
+		case liked && f.CompanyID == j.CompanyID:
+			companyDelta = max(companyDelta, likedCompany)
+		}
+		switch {
+		case f.Action == notify.ActionNotForMe && similar:
+			titleDelta = min(titleDelta, dislikedTitle)
+		case liked && similar:
+			titleDelta = max(titleDelta, likedTitle)
+		}
+	}
+	if companyDelta != 0 {
+		add(companyDelta, "company feedback")
+	}
+	if titleDelta != 0 {
+		add(titleDelta, "similar to roles you rated")
+	}
+}
+
+func matchLocation(wanted, have []string) (string, bool) {
+	for _, w := range wanted {
+		for _, h := range have {
+			if w != "" && strings.Contains(strings.ToLower(h), strings.ToLower(w)) {
+				return w, true
+			}
+		}
+	}
+	return "", false
+}
+
+var stopWords = map[string]bool{"and": true, "the": true, "of": true, "for": true, "in": true, "a": true, "to": true,
+	"2026": true, "2027": true, "2028": true, "spring": true, "week": true, "insight": true, "day": true, "programme": true,
+	"program": true, "summer": true, "intern": true, "internship": true, "placement": true, "industrial": true,
+	"graduate": true, "scheme": true, "analyst": true, "uk": true, "london": true}
+
+func titleWords(title string) map[string]bool {
+	words := map[string]bool{}
+	for _, w := range strings.FieldsFunc(strings.ToLower(title), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }) {
+		if !stopWords[w] {
+			words[w] = true
+		}
+	}
+	return words
+}
+
+func overlap(a, b map[string]bool) float64 {
+	if len(a) == 0 || len(b) == 0 {
+		return 0
+	}
+	shared := 0
+	for w := range a {
+		if b[w] {
+			shared++
+		}
+	}
+	return float64(shared) / float64(min(len(a), len(b)))
+}
+
+func compareDeadlines(a, b *time.Time) int {
+	switch {
+	case a == nil && b == nil:
+		return 0
+	case a == nil:
+		return 1
+	case b == nil:
+		return -1
+	default:
+		return a.Compare(*b)
+	}
+}

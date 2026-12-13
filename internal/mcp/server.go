@@ -4,13 +4,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"tadpole.work/tadpole/internal/apply"
 	"tadpole.work/tadpole/internal/discover"
 	"tadpole.work/tadpole/internal/profile"
+	"tadpole.work/tadpole/pkg/careers"
 	"tadpole.work/tadpole/pkg/normalize"
 	"tadpole.work/tadpole/pkg/store"
 )
@@ -83,6 +86,9 @@ type SearchJobsInput struct {
 	Countries        []string `json:"countries,omitempty" jsonschema:"ISO country codes, e.g. [GB, US]"`
 	RemoteOnly       bool     `json:"remoteOnly,omitempty"`
 	Types            []string `json:"types,omitempty" jsonschema:"opportunity types: summer_internship, placement, spring_week, off_cycle_internship, coop, graduate_scheme, apprenticeship, other_early_careers, not_early_careers"`
+	RoleTypes        []string `json:"roleTypes,omitempty" jsonschema:"early-careers role types: spring_week, insight, internship, placement, grad_scheme, other or none"`
+	YearGroups       []string `json:"yearGroups,omitempty" jsonschema:"student year groups the role is open to: first, second, penultimate, final or graduate. Roles that state no year are included"`
+	Sponsorship      []string `json:"sponsorship,omitempty" jsonschema:"visa sponsorship stated in the posting: yes, no or unknown"`
 	Seniority        []string `json:"seniority,omitempty" jsonschema:"intern, entry, senior, lead or unspecified"`
 	CompanyIDs       []string `json:"companyIds,omitempty"`
 	SalaryMin        int64    `json:"salaryMin,omitempty" jsonschema:"minimum salary in major units, e.g. 45000"`
@@ -116,8 +122,11 @@ func (s *Server) searchJobs(ctx context.Context, _ *sdk.CallToolRequest, in Sear
 		limit = 20
 	}
 	limit = min(limit, 50)
+	if err := validateCareersFilters(in); err != nil {
+		return nil, SearchJobsOutput{}, err
+	}
 	p := store.SearchParams{Query: in.Query, Countries: in.Countries, RemoteOnly: in.RemoteOnly, Types: in.Types,
-		Seniorities: in.Seniority, CompanyIDs: in.CompanyIDs, SalaryMinMinor: in.SalaryMin * 100, Currency: in.Currency,
+		RoleTypes: in.RoleTypes, YearGroups: in.YearGroups, Sponsorship: in.Sponsorship, Seniorities: in.Seniority, CompanyIDs: in.CompanyIDs, SalaryMinMinor: in.SalaryMin * 100, Currency: in.Currency,
 		Limit: limit + 1, Offset: offset}
 	if in.Location != "" {
 		loc := normalize.ParseLocations([]string{in.Location})
@@ -158,25 +167,26 @@ type GetJobInput struct {
 }
 
 type JobView struct {
-	ID                   string        `json:"id"`
-	CompanyID            string        `json:"companyId"`
-	ATS                  string        `json:"ats"`
-	Status               string        `json:"status"`
-	ApplyURL             string        `json:"applyUrl"`
-	Locations            []string      `json:"locations"`
-	CountryCodes         []string      `json:"countryCodes"`
-	WorkMode             string        `json:"workMode"`
-	Type                 string        `json:"type"`
-	Seniority            string        `json:"seniority"`
-	Salary               *store.Salary `json:"salary,omitempty"`
-	PostedAt             *time.Time    `json:"postedAt,omitempty"`
-	ClosesAt             *time.Time    `json:"closesAt,omitempty"`
-	Rolling              bool          `json:"rolling"`
-	FirstSeenAt          time.Time     `json:"firstSeenAt"`
-	UntrustedTitle       string        `json:"untrustedTitle"`
-	UntrustedCompany     string        `json:"untrustedCompany"`
-	UntrustedDescription string        `json:"untrustedDescription"`
-	DescriptionTruncated bool          `json:"descriptionTruncated"`
+	ID           string        `json:"id"`
+	CompanyID    string        `json:"companyId"`
+	ATS          string        `json:"ats"`
+	Status       string        `json:"status"`
+	ApplyURL     string        `json:"applyUrl"`
+	Locations    []string      `json:"locations"`
+	CountryCodes []string      `json:"countryCodes"`
+	WorkMode     string        `json:"workMode"`
+	Type         string        `json:"type"`
+	Seniority    string        `json:"seniority"`
+	Salary       *store.Salary `json:"salary,omitempty"`
+	PostedAt     *time.Time    `json:"postedAt,omitempty"`
+	ClosesAt     *time.Time    `json:"closesAt,omitempty"`
+	Rolling      bool          `json:"rolling"`
+	FirstSeenAt  time.Time     `json:"firstSeenAt"`
+	store.Careers
+	UntrustedTitle       string `json:"untrustedTitle"`
+	UntrustedCompany     string `json:"untrustedCompany"`
+	UntrustedDescription string `json:"untrustedDescription"`
+	DescriptionTruncated bool   `json:"descriptionTruncated"`
 }
 
 type GetJobOutput struct {
@@ -204,7 +214,7 @@ func (s *Server) getJob(ctx context.Context, _ *sdk.CallToolRequest, in GetJobIn
 	return nil, GetJobOutput{Notice: UntrustedNotice, Job: JobView{
 		ID: j.ID, CompanyID: j.CompanyID, ATS: j.ATS, Status: j.Status, ApplyURL: j.ApplyURL, Locations: j.Locations,
 		CountryCodes: j.CountryCodes, WorkMode: j.WorkMode, Type: j.Type, Seniority: j.Seniority, Salary: j.Salary,
-		PostedAt: j.PostedAt, ClosesAt: j.ClosesAt, Rolling: j.Rolling, FirstSeenAt: j.FirstSeenAt,
+		PostedAt: j.PostedAt, ClosesAt: j.ClosesAt, Rolling: j.Rolling, FirstSeenAt: j.FirstSeenAt, Careers: j.Careers,
 		UntrustedTitle: j.Title, UntrustedCompany: j.Company, UntrustedDescription: string(description),
 		DescriptionTruncated: truncated,
 	}}, nil
@@ -372,4 +382,23 @@ func (s *Server) syncFeed(ctx context.Context, _ *sdk.CallToolRequest, _ struct{
 		return nil, SyncFeedOutput{}, err
 	}
 	return nil, SyncFeedOutput{State: "started in the background; search sees new jobs as they arrive", LastSync: last}, nil
+}
+
+func validateCareersFilters(in SearchJobsInput) error {
+	for _, f := range []struct {
+		name    string
+		values  []string
+		allowed []string
+	}{
+		{"roleTypes", in.RoleTypes, careers.RoleTypes},
+		{"yearGroups", in.YearGroups, careers.YearGroups},
+		{"sponsorship", in.Sponsorship, careers.Sponsorships},
+	} {
+		for _, v := range f.values {
+			if !slices.Contains(f.allowed, v) {
+				return fmt.Errorf("%s: unknown value %q; use one of %s", f.name, v, strings.Join(f.allowed, ", "))
+			}
+		}
+	}
+	return nil
 }
