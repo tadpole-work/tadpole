@@ -9,6 +9,7 @@ import (
 
 	"tadpole.work/tadpole/internal/discover"
 	"tadpole.work/tadpole/pkg/config"
+	"tadpole.work/tadpole/pkg/crawl"
 	"tadpole.work/tadpole/pkg/store"
 )
 
@@ -27,7 +28,7 @@ func runDiscover(ctx context.Context, e *env, args []string) error {
 	if err != nil {
 		return err
 	}
-	found, err := discover.Discover(ctx, newNetwork(cfg).sources, positional[0])
+	found, err := discover.Discover(ctx, crawl.NewSources(cfg), positional[0])
 	if errors.Is(err, discover.ErrNotFound) {
 		return fmt.Errorf("%w; tadpole supports Greenhouse, Lever, Ashby and Workday boards", err)
 	}

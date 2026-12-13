@@ -38,7 +38,7 @@ func runUI(ctx context.Context, e *env, args []string) error {
 	if err != nil {
 		return err
 	}
-	net := newNetwork(cfg)
+	sources := crawl.NewSources(cfg)
 	kit := newApplyKit(e, st, home)
 	workerOn := !*noSend && kit.worker.Browser != nil
 	server := &ui.Server{
@@ -46,7 +46,7 @@ func runUI(ctx context.Context, e *env, args []string) error {
 		Store: st, Port: *port, LoginToken: randomHex(16), Session: randomHex(32), CSRF: randomHex(32),
 		Log: e.logger(false), NewRunID: crawl.NewRunID,
 		Discover: func(ctx context.Context, input string) (discover.Found, error) {
-			return discover.Discover(ctx, net.sources, input)
+			return discover.Discover(ctx, sources, input)
 		},
 		StartCrawl: func(runID string, ids []string) error { return startCrawlProcess(home, runID, ids) },
 	}

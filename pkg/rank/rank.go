@@ -123,11 +123,11 @@ func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Sco
 	if now.Sub(j.FirstSeenAt) <= freshWindow {
 		add(freshBoost, "new")
 	}
-	applyFeedback(&s, history, j, add)
+	applyFeedback(history, j, add)
 	return s
 }
 
-func applyFeedback(s *Scored, history []Feedback, j store.JobSummary, add func(float64, string)) {
+func applyFeedback(history []Feedback, j store.JobSummary, add func(float64, string)) {
 	words := titleWords(j.Title)
 	var companyDelta, titleDelta float64
 	for _, f := range history {

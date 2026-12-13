@@ -96,8 +96,9 @@ type cachedBoard struct {
 
 func (f *fakeGreenhouse) board(slug string) ([]byte, string) {
 	if b, ok := f.boards.Load(slug); ok {
-		c := b.(cachedBoard)
-		return c.body, c.etag
+		if c, ok := b.(cachedBoard); ok {
+			return c.body, c.etag
+		}
 	}
 	type job struct {
 		ID             int64  `json:"id"`

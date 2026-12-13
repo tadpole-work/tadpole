@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -59,7 +60,7 @@ func TestParseGreenhouse(t *testing.T) {
 	if f := byKey["question_19018743008"]; f.Kind != KindCustom || f.Type != "textarea" {
 		t.Fatalf("why anthropic: %+v", f)
 	}
-	if kinds[KindEEO] == 0 || form.Hash() == "" || !HostAllowed("greenhouse", "job-boards.greenhouse.io") {
+	if kinds[KindEEO] == 0 || form.Hash() == "" || !slices.Contains(AllowedHosts("greenhouse"), "job-boards.greenhouse.io") {
 		t.Fatalf("kinds %v", kinds)
 	}
 }
@@ -73,7 +74,7 @@ func TestPrefillGreenhouseFromProfile(t *testing.T) {
 			t.Errorf("%s = %v, want %s", key, d.Values[key], want)
 		}
 	}
-	if v := d.Values["question_19018744008"]; v == nil || !strings.HasPrefix(v.(string), "Yes") {
+	if v, _ := d.Values["question_19018744008"].(string); !strings.HasPrefix(v, "Yes") {
 		t.Errorf("needs sponsorship in the US, so the sponsorship question should be Yes, got %v", v)
 	}
 	if v := d.Values["veteran_status"]; v != "I don't wish to answer" {
@@ -88,7 +89,7 @@ func TestPrefillGreenhouseFromProfile(t *testing.T) {
 		}
 	}
 	gb := Prefill(form, p, []string{"GB"})
-	if v := gb.Values["question_19018744008"]; v == nil || !strings.HasPrefix(v.(string), "No") {
+	if v, _ := gb.Values["question_19018744008"].(string); !strings.HasPrefix(v, "No") {
 		t.Errorf("a GB citizen needs no sponsorship in GB, got %v", v)
 	}
 }

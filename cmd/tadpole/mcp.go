@@ -54,7 +54,7 @@ func newMCPServer(e *env, st *store.Store, home string) *tadpolemcp.Server {
 	if err != nil {
 		cfg, _ = config.LoadCrawl(func(string) string { return "" })
 	}
-	net := newNetwork(cfg)
+	sources := crawl.NewSources(cfg)
 	return &tadpolemcp.Server{
 		Store: st, Home: home, Version: version, NewRunID: crawl.NewRunID,
 		Apply: newApplyKit(e, st, home).service, AgentApproval: agentApproval(e),
@@ -67,7 +67,7 @@ func newMCPServer(e *env, st *store.Store, home string) *tadpolemcp.Server {
 		},
 		StartSync: func() error { return startDetached(home, "sync", []string{"sync"}) },
 		Discover: func(ctx context.Context, input string) (discover.Found, error) {
-			return discover.Discover(ctx, net.sources, input)
+			return discover.Discover(ctx, sources, input)
 		},
 		StartCrawl: func(runID string, companyIDs []string) error {
 			return startCrawlProcess(home, runID, companyIDs)

@@ -142,16 +142,18 @@ func parseLever(body []byte, formURL string) (Form, error) {
 		default:
 			field.Type, field.Kind = "text", KindCustom
 		}
-		if profileKey, ok := leverStandard[in.name]; ok {
+		profileKey, standard := leverStandard[in.name]
+		switch {
+		case standard:
 			field.Profile = profileKey
 			if field.Kind != KindFile {
 				field.Kind = KindStandard
 			}
-		} else if strings.HasPrefix(in.name, "eeo[") {
+		case strings.HasPrefix(in.name, "eeo["):
 			field.Kind = KindEEO
-		} else if strings.Contains(strings.ToLower(in.name), "consent") {
+		case strings.Contains(strings.ToLower(in.name), "consent"):
 			field.Kind = KindConsent
-		} else {
+		default:
 			field.Kind = classifyKind(field.Label, field.Kind)
 		}
 		form.Fields = append(form.Fields, field)

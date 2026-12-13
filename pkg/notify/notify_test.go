@@ -22,8 +22,8 @@ func TestLogNotifierWritesEveryItem(t *testing.T) {
 			t.Errorf("log is missing %q:\n%s", want, buf.String())
 		}
 	}
-	if d.Empty() || !(Digest{}).Empty() {
-		t.Error("Empty is wrong")
+	if len(d.Items()) != 2 {
+		t.Error("Items should list new roles then closing ones")
 	}
 }
 

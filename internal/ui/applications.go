@@ -65,10 +65,10 @@ func summarise(groups []appGroup) []summaryTile {
 	var sent, interviewing, offers int
 	for _, g := range groups {
 		for _, a := range g.Apps {
-			switch {
-			case a.Outcome == "offer":
+			switch a.Outcome {
+			case "offer":
 				offers++
-			case a.Outcome == "interviewing":
+			case "interviewing":
 				interviewing++
 			}
 			if a.State == store.Submitted {

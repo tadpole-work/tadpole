@@ -24,7 +24,7 @@ func TestRegisterJSONKeepsOtherServersAndBacksUp(t *testing.T) {
 	if err := json.Unmarshal(b, &doc); err != nil {
 		t.Fatal(err)
 	}
-	servers := doc["mcpServers"].(map[string]any)
+	servers, _ := doc["mcpServers"].(map[string]any)
 	if doc["theme"] != "dark" || servers["other"] == nil || servers["tadpole"] == nil {
 		t.Fatalf("got %s", b)
 	}

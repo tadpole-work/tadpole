@@ -49,7 +49,7 @@ func TestIDsAreDeterministic(t *testing.T) {
 	if a != b || a == CompanyID("lever", "acme") || len(a) != 22 {
 		t.Fatalf("company ids: %q %q", a, b)
 	}
-	if JobID(a, "1") != JobID(a, "1") || JobID(a, "1") == JobID(a, "2") {
+	if first, again := JobID(a, "1"), JobID(a, "1"); first != again || first == JobID(a, "2") {
 		t.Fatal("job ids are not stable per external id")
 	}
 }

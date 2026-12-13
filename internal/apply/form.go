@@ -53,10 +53,6 @@ var (
 
 func AllowedHosts(ats string) []string { return allowedHosts[ats] }
 
-func HostAllowed(ats, host string) bool {
-	return slices.Contains(allowedHosts[ats], strings.ToLower(host))
-}
-
 func (f Form) Hash() string {
 	type shape struct {
 		Key      string   `json:"k"`
