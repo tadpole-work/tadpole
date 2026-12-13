@@ -9,14 +9,14 @@ import (
 	"strconv"
 	"time"
 
-	"tadpole.work/tadpole/internal/config"
-	"tadpole.work/tadpole/internal/crawl"
-	"tadpole.work/tadpole/internal/embed"
 	"tadpole.work/tadpole/internal/feed"
 	"tadpole.work/tadpole/internal/license"
-	"tadpole.work/tadpole/internal/metrics"
 	"tadpole.work/tadpole/internal/server"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/config"
+	"tadpole.work/tadpole/pkg/crawl"
+	"tadpole.work/tadpole/pkg/embed"
+	"tadpole.work/tadpole/pkg/metrics"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 const (

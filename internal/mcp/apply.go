@@ -8,7 +8,7 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"tadpole.work/tadpole/internal/apply"
 	"tadpole.work/tadpole/internal/profile"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 const approvalHint = "The user approves it in the tadpole dashboard (tadpole ui) or with tadpole apply approve; " +

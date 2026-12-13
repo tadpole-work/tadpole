@@ -12,7 +12,7 @@ import (
 
 	"tadpole.work/tadpole/internal/feed"
 	"tadpole.work/tadpole/internal/license"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 const (

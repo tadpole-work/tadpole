@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 //go:embed companies.csv

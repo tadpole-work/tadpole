@@ -23,9 +23,9 @@ import (
 	"time"
 
 	"golang.org/x/time/rate"
-	"tadpole.work/tadpole/internal/embed"
 	"tadpole.work/tadpole/internal/license"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/embed"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 const (

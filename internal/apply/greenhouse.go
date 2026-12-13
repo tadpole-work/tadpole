@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"tadpole.work/tadpole/internal/fetch"
+	"tadpole.work/tadpole/pkg/fetch"
 )
 
 type greenhouseQuestion struct {

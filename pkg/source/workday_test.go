@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"tadpole.work/tadpole/internal/fetch"
+	"tadpole.work/tadpole/pkg/fetch"
 )
 
 func readFixture(t *testing.T, name string) []byte {

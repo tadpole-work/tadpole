@@ -14,8 +14,8 @@ import (
 	"time"
 
 	"tadpole.work/tadpole/internal/license"
-	"tadpole.work/tadpole/internal/normalize"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/normalize"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 type fakeEmbedder struct{}

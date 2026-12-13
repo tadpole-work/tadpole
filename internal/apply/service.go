@@ -8,9 +8,9 @@ import (
 	"maps"
 	"net/url"
 
-	"tadpole.work/tadpole/internal/fetch"
 	"tadpole.work/tadpole/internal/profile"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/fetch"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 type Preparer struct {

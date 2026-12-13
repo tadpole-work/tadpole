@@ -10,8 +10,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"tadpole.work/tadpole/internal/normalize"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/normalize"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 func runSearch(ctx context.Context, e *env, args []string) error {

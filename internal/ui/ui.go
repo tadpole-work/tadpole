@@ -15,8 +15,8 @@ import (
 
 	"tadpole.work/tadpole/internal/apply"
 	"tadpole.work/tadpole/internal/discover"
-	"tadpole.work/tadpole/internal/normalize"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/normalize"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 //go:embed templates/*.html

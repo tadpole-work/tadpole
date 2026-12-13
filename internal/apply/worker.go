@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 type Worker struct {
