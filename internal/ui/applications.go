@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"tadpole.work/tadpole/internal/apply"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 var artifactFiles = []string{"before.png", "after.png", "failed.png"}

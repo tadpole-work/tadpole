@@ -11,7 +11,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-	"tadpole.work/tadpole/internal/crawl"
+	"tadpole.work/tadpole/pkg/crawl"
 )
 
 type Pinger interface {

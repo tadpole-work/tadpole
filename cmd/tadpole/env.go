@@ -9,13 +9,13 @@ import (
 	"os"
 	"time"
 
-	"tadpole.work/tadpole/internal/breaker"
-	"tadpole.work/tadpole/internal/config"
-	"tadpole.work/tadpole/internal/fetch"
-	"tadpole.work/tadpole/internal/normalize"
-	"tadpole.work/tadpole/internal/ratelimit"
-	"tadpole.work/tadpole/internal/source"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/breaker"
+	"tadpole.work/tadpole/pkg/config"
+	"tadpole.work/tadpole/pkg/fetch"
+	"tadpole.work/tadpole/pkg/normalize"
+	"tadpole.work/tadpole/pkg/ratelimit"
+	"tadpole.work/tadpole/pkg/source"
+	"tadpole.work/tadpole/pkg/store"
 	"tadpole.work/tadpole/seeds"
 )
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/url"
 
-	"tadpole.work/tadpole/internal/fetch"
+	"tadpole.work/tadpole/pkg/fetch"
 )
 
 type Ashby struct {

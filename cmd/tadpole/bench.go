@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"tadpole.work/tadpole/internal/bench"
-	"tadpole.work/tadpole/internal/config"
-	"tadpole.work/tadpole/internal/crawl"
-	"tadpole.work/tadpole/internal/metrics"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/config"
+	"tadpole.work/tadpole/pkg/crawl"
+	"tadpole.work/tadpole/pkg/metrics"
+	"tadpole.work/tadpole/pkg/store"
 	"tadpole.work/tadpole/seeds"
 )
 

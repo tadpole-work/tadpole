@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"tadpole.work/tadpole/internal/fetch"
+	"tadpole.work/tadpole/pkg/fetch"
 )
 
 func firstPosting(t *testing.T, client *fetch.Client, listURL string, pick func([]byte) string) string {

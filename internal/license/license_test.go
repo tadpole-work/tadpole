@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 const webhookSecret = "whsec_test"

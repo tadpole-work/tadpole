@@ -12,13 +12,13 @@ import (
 
 	"github.com/oklog/ulid/v2"
 	"golang.org/x/sync/errgroup"
-	"tadpole.work/tadpole/internal/blob"
-	"tadpole.work/tadpole/internal/breaker"
-	"tadpole.work/tadpole/internal/metrics"
-	"tadpole.work/tadpole/internal/normalize"
-	"tadpole.work/tadpole/internal/ratelimit"
-	"tadpole.work/tadpole/internal/source"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/blob"
+	"tadpole.work/tadpole/pkg/breaker"
+	"tadpole.work/tadpole/pkg/metrics"
+	"tadpole.work/tadpole/pkg/normalize"
+	"tadpole.work/tadpole/pkg/ratelimit"
+	"tadpole.work/tadpole/pkg/source"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 const (

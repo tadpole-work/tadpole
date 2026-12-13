@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 const (

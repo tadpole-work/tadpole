@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
-	"tadpole.work/tadpole/internal/crawl"
-	"tadpole.work/tadpole/internal/fetch"
-	"tadpole.work/tadpole/internal/metrics"
-	"tadpole.work/tadpole/internal/ratelimit"
-	"tadpole.work/tadpole/internal/source"
-	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/pkg/crawl"
+	"tadpole.work/tadpole/pkg/fetch"
+	"tadpole.work/tadpole/pkg/metrics"
+	"tadpole.work/tadpole/pkg/ratelimit"
+	"tadpole.work/tadpole/pkg/source"
+	"tadpole.work/tadpole/pkg/store"
 )
 
 type Config struct {
