@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/crawl"
-	"github.com/wendoj/tadpole/internal/metrics"
+	"tadpole.work/tadpole/internal/crawl"
+	"tadpole.work/tadpole/internal/metrics"
 )
 
 type fakeDB struct{ err error }

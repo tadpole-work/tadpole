@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/wendoj/tadpole/internal/source"
+	"tadpole.work/tadpole/internal/source"
 )
 
 type Board struct {

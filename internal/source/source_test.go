@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/fetch"
 )
 
 func fixtureServer(t *testing.T, file string) *httptest.Server {

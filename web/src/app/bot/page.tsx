@@ -17,7 +17,7 @@ export default function Bot() {
       </ul>
       <p>
         To ask for changes or report a problem, open an issue at{" "}
-        <a href="https://github.com/wendoj/tadpole/issues">github.com/wendoj/tadpole/issues</a>.
+        <a href="https://github.com/tadpole-work/tadpole/issues">github.com/tadpole-work/tadpole/issues</a>.
       </p>
     </article>
   );

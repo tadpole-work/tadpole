@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
-	"github.com/wendoj/tadpole/internal/apply"
-	"github.com/wendoj/tadpole/internal/fetch"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/apply"
+	"tadpole.work/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const defaultDailyCap = 10

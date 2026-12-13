@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/source"
+	"tadpole.work/tadpole/internal/source"
 )
 
 func TestFromURL(t *testing.T) {

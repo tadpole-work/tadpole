@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/source"
+	"tadpole.work/tadpole/internal/source"
 )
 
 type Job struct {

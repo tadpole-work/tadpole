@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/wendoj/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/fetch"
 )
 
 type Ashby struct {

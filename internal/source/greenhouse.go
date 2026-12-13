@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/wendoj/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/fetch"
 )
 
 type Greenhouse struct {

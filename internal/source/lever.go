@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/fetch"
 )
 
 type Lever struct {

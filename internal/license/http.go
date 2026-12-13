@@ -14,8 +14,8 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
-	"github.com/wendoj/tadpole/internal/store"
 	"golang.org/x/time/rate"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const (

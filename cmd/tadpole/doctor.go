@@ -8,8 +8,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/store"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const privateDirMode = 0o700

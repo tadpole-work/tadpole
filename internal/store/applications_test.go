@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/normalize"
 )
 
 func seedJobs(t *testing.T, s *Store, titles ...string) []string {

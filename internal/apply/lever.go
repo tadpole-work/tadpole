@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/wendoj/tadpole/internal/fetch"
 	"golang.org/x/net/html"
+	"tadpole.work/tadpole/internal/fetch"
 )
 
 var leverStandard = map[string]string{

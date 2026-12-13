@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/embed"
-	"github.com/wendoj/tadpole/internal/license"
-	"github.com/wendoj/tadpole/internal/store"
 	"golang.org/x/time/rate"
+	"tadpole.work/tadpole/internal/embed"
+	"tadpole.work/tadpole/internal/license"
+	"tadpole.work/tadpole/internal/store"
 )
 
 const (

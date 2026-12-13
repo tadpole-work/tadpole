@@ -10,7 +10,7 @@ import (
 	"math/bits"
 	"strings"
 
-	"github.com/wendoj/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/normalize"
 )
 
 const (

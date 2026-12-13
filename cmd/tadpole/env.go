@@ -9,14 +9,14 @@ import (
 	"os"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/breaker"
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/fetch"
-	"github.com/wendoj/tadpole/internal/normalize"
-	"github.com/wendoj/tadpole/internal/ratelimit"
-	"github.com/wendoj/tadpole/internal/source"
-	"github.com/wendoj/tadpole/internal/store"
-	"github.com/wendoj/tadpole/seeds"
+	"tadpole.work/tadpole/internal/breaker"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/fetch"
+	"tadpole.work/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/ratelimit"
+	"tadpole.work/tadpole/internal/source"
+	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/seeds"
 )
 
 type env struct {

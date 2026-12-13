@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/normalize"
 )
 
 func openAt(t *testing.T, name string) *Store {

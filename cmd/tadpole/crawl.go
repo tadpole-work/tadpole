@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wendoj/tadpole/internal/blob"
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/crawl"
-	"github.com/wendoj/tadpole/internal/metrics"
-	"github.com/wendoj/tadpole/internal/store"
-	"github.com/wendoj/tadpole/seeds"
+	"tadpole.work/tadpole/internal/blob"
+	"tadpole.work/tadpole/internal/config"
+	"tadpole.work/tadpole/internal/crawl"
+	"tadpole.work/tadpole/internal/metrics"
+	"tadpole.work/tadpole/internal/store"
+	"tadpole.work/tadpole/seeds"
 )
 
 const minWatchInterval = time.Hour

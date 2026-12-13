@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/wendoj/tadpole/internal/normalize"
+	"tadpole.work/tadpole/internal/normalize"
 )
 
 func BenchmarkRecordCrawlNewBoard(b *testing.B) {
