@@ -91,7 +91,7 @@ func runServe(ctx context.Context, e *env, args []string) error {
 	}
 	defer st.Close()
 	st.RecordChanges(paidOn)
-	if _, err := seedIfEmpty(ctx, st); err != nil {
+	if _, err := e.seed(ctx, st); err != nil {
 		return err
 	}
 

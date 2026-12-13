@@ -32,6 +32,11 @@ func Parse(r io.Reader) ([]store.Seed, error) {
 	for i, name := range rows[0] {
 		col[strings.TrimSpace(name)] = i
 	}
+	if i, ok := col["ats"]; ok {
+		if _, both := col["ats_type"]; !both {
+			col["ats_type"] = i
+		}
+	}
 	for _, name := range requiredColumns {
 		if _, ok := col[name]; !ok {
 			return nil, fmt.Errorf("seed file has no %q column", name)

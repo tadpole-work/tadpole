@@ -24,7 +24,7 @@ func runInit(ctx context.Context, e *env, args []string) error {
 	if err != nil {
 		return err
 	}
-	added, err := seedIfEmpty(ctx, st)
+	added, err := e.seed(ctx, st)
 	st.Close()
 	if err != nil {
 		return err

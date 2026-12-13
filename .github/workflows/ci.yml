@@ -44,8 +44,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+      - run: go mod download
       - run: go vet ./...
-      - run: test -z "$(gofmt -l cmd internal seeds tools)"
+      - run: test -z "$(gofmt -l cmd internal pkg seeds tools)"
       - run: go run ./tools/nocomments
       - run: go test -race ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
