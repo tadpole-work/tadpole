@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"hash/fnv"
-	"math/bits"
 	"regexp"
 	"slices"
 	"strings"
@@ -66,5 +65,3 @@ func SimHash(text string) int64 {
 	}
 	return int64(out)
 }
-
-func Hamming(a, b int64) int { return bits.OnesCount64(uint64(a ^ b)) }

@@ -166,7 +166,7 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 			&roleType, &years, &opens, &j.Sponsorship); err != nil {
 			return nil, err
 		}
-		if err := j.Careers.scan(roleType, years, opens); err != nil {
+		if err := j.scan(roleType, years, opens); err != nil {
 			return nil, err
 		}
 		if err := json.Unmarshal([]byte(locations), &j.Locations); err != nil {

@@ -11,7 +11,6 @@ import (
 	"tadpole.work/tadpole/pkg/blob"
 	"tadpole.work/tadpole/pkg/config"
 	"tadpole.work/tadpole/pkg/crawl"
-	"tadpole.work/tadpole/pkg/metrics"
 	"tadpole.work/tadpole/pkg/store"
 	"tadpole.work/tadpole/seeds"
 )
@@ -64,12 +63,8 @@ func runCrawl(ctx context.Context, e *env, args []string) error {
 		return err
 	}
 
-	net := newNetwork(cfg)
-	c := &crawl.Crawler{
-		Store: st, Sources: net.sources, Limiter: net.limiter, Breaker: net.breaker, Concurrency: cfg.Concurrency,
-		Interval: *interval, Owner: leaseOwner(), Log: e.logger(*verbose), Metrics: metrics.New(),
-		Progress: progressPrinter(e),
-	}
+	c := crawl.New(st, cfg, e.logger(*verbose))
+	c.Interval, c.Progress = *interval, progressPrinter(e)
 	if *keepRaw {
 		home, err := e.home()
 		if err != nil {

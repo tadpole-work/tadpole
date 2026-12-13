@@ -131,7 +131,7 @@ func scanSQL(path string, src []byte) []finding {
 		}
 		s = s[n:]
 	}
-	for len(s) > 0 {
+	for s != "" {
 		switch {
 		case strings.HasPrefix(s, "--"):
 			end := strings.IndexByte(s, '\n')

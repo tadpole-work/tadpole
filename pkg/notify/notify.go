@@ -45,8 +45,6 @@ type Digest struct {
 	Remaining   int
 }
 
-func (d Digest) Empty() bool { return len(d.New) == 0 && len(d.ClosingSoon) == 0 }
-
 func (d Digest) Items() []Item {
 	return append(append([]Item{}, d.New...), d.ClosingSoon...)
 }

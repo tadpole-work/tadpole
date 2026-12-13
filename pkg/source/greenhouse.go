@@ -57,15 +57,11 @@ func (g Greenhouse) Fetch(ctx context.Context, slug, etag string) (Result, error
 				Title:      j.Title,
 				Locations:  locs,
 				ApplyURL:   j.AbsoluteURL,
-				HTML:       decodeDoubleEscapedHTML(j.Content),
+				HTML:       html.UnescapeString(j.Content),
 				PostedAt:   posted,
 				Deadline:   parseTime(j.ApplicationDeadline),
 			})
 		}
 		return jobs, nil
 	})
-}
-
-func decodeDoubleEscapedHTML(content string) string {
-	return html.UnescapeString(content)
 }

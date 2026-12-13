@@ -9,8 +9,8 @@ import (
 )
 
 func HTTPHandler(server *sdk.Server, token string) http.Handler {
-	inner := sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server { return server },
-		&sdk.StreamableHTTPOptions{CrossOriginProtection: http.NewCrossOriginProtection()})
+	inner := http.NewCrossOriginProtection().Handler(
+		sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server { return server }, nil))
 	want := []byte("Bearer " + token)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		got := []byte(strings.TrimSpace(r.Header.Get("Authorization")))

@@ -12,7 +12,6 @@ import (
 	"tadpole.work/tadpole/internal/bench"
 	"tadpole.work/tadpole/pkg/config"
 	"tadpole.work/tadpole/pkg/crawl"
-	"tadpole.work/tadpole/pkg/metrics"
 	"tadpole.work/tadpole/pkg/store"
 	"tadpole.work/tadpole/seeds"
 )
@@ -100,9 +99,8 @@ func benchOnline(ctx context.Context, e *env, tmp string, concurrency []int, asJ
 			st.Close()
 			return err
 		}
-		net := newNetwork(cfg)
-		c := &crawl.Crawler{Store: st, Sources: net.sources, Limiter: net.limiter, Breaker: net.breaker,
-			Concurrency: n, Owner: leaseOwner(), Log: e.logger(false), Metrics: metrics.New()}
+		c := crawl.New(st, cfg, e.logger(false))
+		c.Concurrency = n
 		start := time.Now()
 		first, err := c.Run(ctx, "manual", nil)
 		firstPass := time.Since(start)

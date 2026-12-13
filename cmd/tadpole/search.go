@@ -76,7 +76,7 @@ func runSearch(ctx context.Context, e *env, args []string) error {
 	if err != nil {
 		return err
 	}
-	degraded := ""
+	var degraded string
 	if p.Mode, p.QueryVector, p.VectorModel, degraded = semanticQuery(ctx, e, st, home, *mode, p.Query); degraded != "" {
 		fmt.Fprintln(e.stderr, "semantic search unavailable, using keyword search:", degraded)
 	}

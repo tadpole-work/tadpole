@@ -58,10 +58,6 @@ func Tag(p Posting) Tags {
 	}
 }
 
-func FromJob(j normalize.Job, seen time.Time) Tags {
-	return Tag(Posting{Title: j.Title, Description: j.DescriptionMD, OpportunityType: j.RuleType, Seen: seen})
-}
-
 var (
 	insightEvent = regexp.MustCompile(`(?i)\b(insight (day|event|evening|session)s?|open days?|discovery days?|taster days?)\b`)
 	springWeek   = regexp.MustCompile(`(?i)\b(spring (week|insight|programme|program)|insight (week|programme|program))\b`)

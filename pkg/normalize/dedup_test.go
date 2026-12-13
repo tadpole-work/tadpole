@@ -1,6 +1,7 @@
 package normalize
 
 import (
+	"math/bits"
 	"strings"
 	"testing"
 )
@@ -24,10 +25,12 @@ func TestSimHashNearDuplicates(t *testing.T) {
 	repost := base + "Applications close on 1 December."
 	other := strings.Repeat("Our investment banking division offers a ten week summer analyst programme. ", 8)
 
-	if d := Hamming(SimHash(base), SimHash(repost)); d > 3 {
+	if d := hamming(SimHash(base), SimHash(repost)); d > 3 {
 		t.Errorf("repost distance %d, want <= 3", d)
 	}
-	if d := Hamming(SimHash(base), SimHash(other)); d <= 3 {
+	if d := hamming(SimHash(base), SimHash(other)); d <= 3 {
 		t.Errorf("unrelated distance %d, want > 3", d)
 	}
 }
+
+func hamming(a, b int64) int { return bits.OnesCount64(uint64(a ^ b)) }

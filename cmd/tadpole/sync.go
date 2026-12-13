@@ -10,8 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"tadpole.work/tadpole/internal/feed"
-	"tadpole.work/tadpole/internal/license"
+	"tadpole.work/tadpole/pkg/feed"
 	"tadpole.work/tadpole/pkg/store"
 )
 
@@ -52,8 +51,8 @@ func runSync(ctx context.Context, e *env, args []string) error {
 		return err
 	}
 	if *key != "" {
-		if !strings.HasPrefix(*key, license.KeyPrefix) {
-			return fmt.Errorf("license keys start with %s", license.KeyPrefix)
+		if !strings.HasPrefix(*key, feed.KeyPrefix) {
+			return fmt.Errorf("license keys start with %s", feed.KeyPrefix)
 		}
 		if err := os.MkdirAll(home, 0o700); err != nil {
 			return err

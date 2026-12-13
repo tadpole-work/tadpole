@@ -91,7 +91,7 @@ func newWorld(t *testing.T) *world {
 	var n atomic.Int32
 	return &world{
 		store: st, browser: browser, mutate: mutate, jobID: store.JobID(company, "5456619008"),
-		service: &Service{Store: st, Home: home, Preparer: preparer, NewID: func() string { return "a_" + string(rune('0'+n.Add(1))) }},
+		service: &Service{Store: st, Home: home, Preparer: preparer, NewID: func() string { return "a_" + string('0'+n.Add(1)) }},
 		worker:  &Worker{Store: st, Preparer: preparer, Browser: browser, Home: home, DailyCap: 10, Log: slog.New(slog.NewTextHandler(io.Discard, nil))},
 	}
 }

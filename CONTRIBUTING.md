@@ -9,11 +9,11 @@ Thanks for helping. Bug reports, new employers and new applicant tracking system
 
 ## Setup
 
-You need Go (the version in `go.mod`), Node 24 and pnpm.
+You need Go (the version in `go.mod`), and Node 24 with pnpm for the commit hooks.
 
 ```sh
 pnpm install          # commit hooks and commitlint
-make lint             # go vet, gofmt, the no-comments check and Biome for web/
+make lint             # go vet, gofmt, golangci-lint and the no-comments check
 make test             # go test -race ./...
 ```
 
@@ -34,6 +34,5 @@ Add a row to `seeds/companies.csv` with the employer's ATS and board. To track e
 ## Layout
 
 - `cmd/tadpole`: the CLI.
-- `pkg/`: packages other modules can import: crawler and scheduler (`crawl`), ATS adapters (`source`), the job model (`normalize`), storage and search (`store`), early-careers tags (`careers`), ranking (`rank`) and notifications (`notify`).
-- `internal/`: CLI-only code: MCP server, dashboard, form filling, feed and licensing.
-- `web/`: the tadpole.work site.
+- `pkg/`: packages other modules can import: crawler and scheduler (`crawl`), ATS adapters (`source`), the job model (`normalize`), storage and search (`store`), early-careers tags (`careers`), ranking (`rank`), notifications (`notify`), the crawler HTTP server (`server`) and the hosted-feed client and protocol (`feed`).
+- `internal/`: CLI-only code: MCP server, dashboard and form filling.

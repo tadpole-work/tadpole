@@ -61,5 +61,5 @@ func (s *Store) GetJob(ctx context.Context, id string) (JobDetail, error) {
 	j.FirstSeenAt = time.UnixMilli(firstSeen).UTC()
 	j.LastSeenAt = time.UnixMilli(lastSeen).UTC()
 	j.Snippet = snippet(j.DescriptionMD)
-	return j, j.Careers.scan(roleType, years, opens)
+	return j, j.scan(roleType, years, opens)
 }

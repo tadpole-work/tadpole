@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"path/filepath"
@@ -39,7 +40,7 @@ func openJobs(t *testing.T, s *Store) map[string]string {
 	return out
 }
 
-func syncAll(t *testing.T, server, client *Store, cursor int64, pageSize int) int64 {
+func syncAll(t *testing.T, server, client *Store, cursor int64, pageSize int) {
 	t.Helper()
 	ctx := context.Background()
 	for {
@@ -52,7 +53,7 @@ func syncAll(t *testing.T, server, client *Store, cursor int64, pageSize int) in
 		}
 		cursor = page.To
 		if !page.More {
-			return cursor
+			return
 		}
 	}
 }
@@ -166,7 +167,7 @@ func TestExpiredCursorIsRefused(t *testing.T) {
 	if _, err := server.write.Exec(`DELETE FROM job_changes WHERE seq < 3`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := server.Changes(ctx, 1, 10); err != ErrCursorExpired {
+	if _, err := server.Changes(ctx, 1, 10); !errors.Is(err, ErrCursorExpired) {
 		t.Fatalf("want ErrCursorExpired, got %v", err)
 	}
 	if _, err := server.Changes(ctx, 2, 10); err != nil {
