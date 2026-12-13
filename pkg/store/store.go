@@ -54,6 +54,10 @@ func Open(ctx context.Context, path string) (*Store, error) {
 		write.Close()
 		return nil, err
 	}
+	if err := s.retagIfTaggerChanged(ctx); err != nil {
+		s.Close()
+		return nil, err
+	}
 	return s, nil
 }
 

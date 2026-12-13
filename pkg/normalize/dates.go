@@ -23,7 +23,8 @@ var (
 		{regexp.MustCompile(`(?i)^\d{1,2}\s+[a-z]{3,9}\b`), []string{"2 January", "2 Jan"}, false},
 		{regexp.MustCompile(`(?i)^[a-z]{3,9}\s+\d{1,2}\b`), []string{"January 2", "Jan 2"}, false},
 	}
-	rollingRe = regexp.MustCompile(`(?i)\b(on a rolling basis|rolling basis|rolling applications|reviewed (?:applications )?on a rolling|rolling recruitment)\b`)
+	openingCue = regexp.MustCompile(`(?i)(applications? (?:will )?(?:re)?open|opens? for applications|opening date|applications? launch(?:es)?)\W{0,10}(?:is\s+|on\s+|from\s+)?(?:\w+day,?\s+)?`)
+	rollingRe  = regexp.MustCompile(`(?i)\b(on a rolling basis|rolling basis|rolling applications|reviewed (?:applications )?on a rolling|rolling recruitment)\b`)
 )
 
 func mustLoadLocation(name string) *time.Location {
@@ -43,6 +44,16 @@ func ParseDeadline(description string, ref time.Time) (closes *time.Time, rollin
 		}
 	}
 	return nil, rolling
+}
+
+func ParseOpening(description string, ref time.Time) *time.Time {
+	for _, m := range openingCue.FindAllStringIndex(description, 10) {
+		if t, ok := parseDateAt(description[m[1]:], ref); ok {
+			start := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, london)
+			return &start
+		}
+	}
+	return nil
 }
 
 func parseDateAt(s string, ref time.Time) (time.Time, bool) {

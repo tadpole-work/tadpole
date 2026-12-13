@@ -74,7 +74,8 @@ const upsertJobSQL = `INSERT INTO jobs (
 		closed_at = NULL,
 		missed_crawls = 0,
 		last_seen_at = excluded.last_seen_at,
-		updated_at = excluded.updated_at
+		updated_at = excluded.updated_at,
+		role_type = NULL
 	RETURNING rowid, first_seen_at`
 
 type ingestStatements struct {
@@ -234,7 +235,7 @@ func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64, recordCh
 			return stats, err
 		}
 	}
-	return stats, nil
+	return stats, tagUntagged(ctx, tx)
 }
 
 func rowHash(j normalize.Job) string {

@@ -48,6 +48,12 @@ func newFixture(t *testing.T) *fixture {
 			RuleType: "not_early_careers", RuleTypeConfidence: 0.9, Seniority: "unspecified", DedupKey: ext,
 			ContentHash: ext, SimHash: int64(i * 1000)})
 	}
+	listed = append(listed, "intern")
+	jobs = append(jobs, normalize.Job{ExternalID: "intern", Title: "Software Engineering Summer Intern",
+		ApplyURL: "https://jobs.example/intern", PlaceIDs: []string{"gb:london"}, LocationsRaw: []string{"London"},
+		CountryCodes: []string{"GB"}, WorkMode: "onsite", RuleType: "summer_internship", RuleTypeConfidence: 1,
+		Seniority: "intern", DedupKey: "intern", ContentHash: "intern", SimHash: 9_000_000,
+		DescriptionMD: "Open to penultimate year students. We are unable to offer visa sponsorship."})
 	if _, err := st.RecordCrawl(ctx, store.CrawlOutcome{RunID: "seed", CompanyID: company, Status: "ok",
 		ListedExternalIDs: listed, Jobs: jobs}); err != nil {
 		t.Fatal(err)
@@ -112,6 +118,33 @@ func TestSearchPagesAndMarksContentUntrusted(t *testing.T) {
 	if res := f.call(t, "search_jobs", map[string]any{"location": "atlantis"}, nil); !res.IsError ||
 		!strings.Contains(errorText(res), "unknown location") {
 		t.Fatalf("unknown location should explain itself: %s", errorText(res))
+	}
+}
+
+func TestSearchFiltersByCareersTags(t *testing.T) {
+	f := newFixture(t)
+	var out SearchJobsOutput
+	f.call(t, "search_jobs", map[string]any{"roleTypes": []string{"internship"}}, &out)
+	if len(out.Jobs) != 1 || out.Jobs[0].Title != "Software Engineering Summer Intern" {
+		t.Fatalf("internships: %+v", out.Jobs)
+	}
+	j := out.Jobs[0]
+	if j.RoleType != "internship" || j.Sponsorship != "no" || len(j.YearEligibility) != 1 || j.YearEligibility[0] != "penultimate" {
+		t.Fatalf("tags: %+v", j.Careers)
+	}
+	out = SearchJobsOutput{}
+	f.call(t, "search_jobs", map[string]any{"roleTypes": []string{"internship"}, "yearGroups": []string{"first"}}, &out)
+	if len(out.Jobs) != 0 {
+		t.Fatalf("a penultimate-year internship should not match first years: %+v", out.Jobs)
+	}
+	out = SearchJobsOutput{}
+	f.call(t, "search_jobs", map[string]any{"roleTypes": []string{"none"}, "yearGroups": []string{"first"}}, &out)
+	if len(out.Jobs) != 3 {
+		t.Fatalf("roles with no stated year should match any year group: %d jobs", len(out.Jobs))
+	}
+	if res := f.call(t, "search_jobs", map[string]any{"roleTypes": []string{"spring"}}, nil); !res.IsError ||
+		!strings.Contains(errorText(res), "spring_week") {
+		t.Fatalf("unknown role type should list the valid ones: %s", errorText(res))
 	}
 }
 

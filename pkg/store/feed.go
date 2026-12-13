@@ -264,6 +264,9 @@ func (s *Store) ApplyFeed(ctx context.Context, records []FeedRecord, cursor int6
 				}
 			}
 		}
+		if err := tagUntagged(ctx, tx); err != nil {
+			return err
+		}
 		_, err = tx.ExecContext(ctx, `INSERT INTO settings (key, value) VALUES (?, ?)
 			ON CONFLICT (key) DO UPDATE SET value = excluded.value`, FeedCursorSetting, jsonInt(cursor))
 		return err
@@ -309,7 +312,8 @@ const feedUpsertSQL = `INSERT INTO jobs (
 		status = 'open',
 		closed_at = NULL,
 		missed_crawls = 0,
-		updated_at = excluded.updated_at
+		updated_at = excluded.updated_at,
+		role_type = NULL
 	WHERE excluded.updated_at >= jobs.updated_at
 	RETURNING rowid`
 

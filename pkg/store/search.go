@@ -16,6 +16,9 @@ type SearchParams struct {
 	Countries      []string
 	RemoteOnly     bool
 	Types          []string
+	RoleTypes      []string
+	YearGroups     []string
+	Sponsorship    []string
 	Seniorities    []string
 	CompanyIDs     []string
 	SalaryMinMinor int64
@@ -54,6 +57,20 @@ type JobSummary struct {
 	FirstSeenAt time.Time  `json:"firstSeenAt"`
 	ApplyURL    string     `json:"applyUrl"`
 	Snippet     string     `json:"snippet"`
+	Careers
+}
+
+type Careers struct {
+	RoleType        string     `json:"roleType"`
+	YearEligibility []string   `json:"yearEligibility"`
+	OpensAt         *time.Time `json:"opensAt,omitempty"`
+	Sponsorship     string     `json:"sponsorship"`
+}
+
+func (c *Careers) scan(roleType sql.NullString, years string, opens sql.NullInt64) error {
+	c.RoleType = roleType.String
+	c.OpensAt = timeFromMilli(opens)
+	return json.Unmarshal([]byte(years), &c.YearEligibility)
 }
 
 const (
@@ -141,9 +158,15 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 		var posted, closes sql.NullInt64
 		var firstSeen int64
 		var salaryMin, salaryMax sql.NullInt64
-		var currency, period sql.NullString
+		var currency, period, roleType sql.NullString
+		var years string
+		var opens sql.NullInt64
 		if err := rows.Scan(&j.ID, &j.Title, &j.Company, &j.CompanyID, &locations, &j.WorkMode, &j.Type, &j.Seniority,
-			&salaryMin, &salaryMax, &currency, &period, &posted, &closes, &firstSeen, &j.ApplyURL, &description); err != nil {
+			&salaryMin, &salaryMax, &currency, &period, &posted, &closes, &firstSeen, &j.ApplyURL, &description,
+			&roleType, &years, &opens, &j.Sponsorship); err != nil {
+			return nil, err
+		}
+		if err := j.Careers.scan(roleType, years, opens); err != nil {
 			return nil, err
 		}
 		if err := json.Unmarshal([]byte(locations), &j.Locations); err != nil {
@@ -167,7 +190,8 @@ func buildSearch(p SearchParams) (string, []any) {
 	match := ftsQuery(p.Query)
 	b.WriteString(`SELECT j.id, j.title, c.name, c.id, j.locations_raw, j.work_mode, j.opportunity_type, j.seniority,
 			j.salary_min_minor, j.salary_max_minor, j.salary_currency, j.salary_period, j.posted_at, j.closes_at,
-			j.first_seen_at, j.apply_url, substr(j.description_md, 1, 2000)
+			j.first_seen_at, j.apply_url, substr(j.description_md, 1, 2000),
+			j.role_type, j.year_eligibility, j.opens_at, j.sponsorship
 		FROM jobs j JOIN companies c ON c.id = j.company_id`)
 	if match != "" {
 		b.WriteString(` JOIN jobs_fts ON jobs_fts.rowid = j.rowid AND jobs_fts MATCH ?`)
@@ -193,6 +217,13 @@ func buildSearch(p SearchParams) (string, []any) {
 	overlaps("j.place_ids", p.PlaceIDs)
 	overlaps("j.country_codes", p.Countries)
 	anyOf("j.opportunity_type", p.Types)
+	anyOf("j.role_type", p.RoleTypes)
+	anyOf("j.sponsorship", p.Sponsorship)
+	if len(p.YearGroups) > 0 {
+		encoded, _ := json.Marshal(p.YearGroups)
+		b.WriteString(` AND (json_array_length(j.year_eligibility) = 0 OR EXISTS (SELECT 1 FROM json_each(j.year_eligibility) WHERE value IN (SELECT value FROM json_each(?))))`)
+		args = append(args, string(encoded))
+	}
 	anyOf("j.seniority", p.Seniorities)
 	anyOf("j.company_id", p.CompanyIDs)
 	if p.onlyIDs != nil {
