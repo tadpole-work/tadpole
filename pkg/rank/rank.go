@@ -45,6 +45,7 @@ type Scored struct {
 	Job     store.JobSummary
 	Score   float64
 	Reasons []string
+	Also    []string
 }
 
 type Ranker interface {

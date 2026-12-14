@@ -40,6 +40,7 @@ type Item struct {
 	WorkMode  string
 	Salary    *store.Salary
 	FirstSeen time.Time
+	Also      []string
 }
 
 type Digest struct {
