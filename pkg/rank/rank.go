@@ -12,12 +12,26 @@ import (
 	"tadpole.work/tadpole/pkg/store"
 )
 
+const (
+	PathStudent = "student"
+	PathGeneral = "general"
+)
+
 type Profile struct {
+	Path             string   `json:"path,omitempty"`
 	YearGroup        string   `json:"yearGroup,omitempty"`
 	RoleTypes        []string `json:"roleTypes,omitempty"`
 	Keywords         []string `json:"keywords,omitempty"`
 	Locations        []string `json:"locations,omitempty"`
 	NeedsSponsorship bool     `json:"needsSponsorship,omitempty"`
+	Functions        []string `json:"functions,omitempty"`
+	Levels           []string `json:"levels,omitempty"`
+	Countries        []string `json:"countries,omitempty"`
+	Remote           bool     `json:"remote,omitempty"`
+	RemoteRegions    []string `json:"remoteRegions,omitempty"`
+	MinSalaryMinor   int64    `json:"minSalaryMinor,omitempty"`
+	SalaryCurrency   string   `json:"salaryCurrency,omitempty"`
+	BlockedCompanies []string `json:"blockedCompanies,omitempty"`
 }
 
 type Feedback struct {
@@ -82,16 +96,58 @@ func (Default) Rank(p Profile, history []Feedback, jobs []store.JobSummary, now 
 }
 
 func Eligible(p Profile, j store.JobSummary) bool {
-	if j.RoleType == "" || j.RoleType == careers.RoleNotEarly {
+	if slices.Contains(p.BlockedCompanies, j.CompanyID) {
 		return false
 	}
 	if p.NeedsSponsorship && j.Sponsorship == careers.SponsorNo {
+		return false
+	}
+	if !inPlace(p, j) || belowSalary(p, j) {
+		return false
+	}
+	if len(p.Functions) > 0 && !slices.Contains(p.Functions, j.Function) {
+		return false
+	}
+	if p.Path == PathGeneral {
+		return len(p.Levels) == 0 || slices.Contains(p.Levels, j.Seniority)
+	}
+	if j.RoleType == "" || j.RoleType == careers.RoleNotEarly {
 		return false
 	}
 	if p.YearGroup != "" && len(j.YearEligibility) > 0 && !slices.Contains(j.YearEligibility, p.YearGroup) {
 		return false
 	}
 	return len(p.RoleTypes) == 0 || slices.Contains(p.RoleTypes, j.RoleType)
+}
+
+func inPlace(p Profile, j store.JobSummary) bool {
+	if len(p.Countries) == 0 && !p.Remote {
+		return true
+	}
+	if len(j.CountryCodes) == 0 && j.WorkMode != "remote" {
+		return true
+	}
+	if j.WorkMode != "remote" || !p.Remote {
+		return overlaps(p.Countries, j.CountryCodes)
+	}
+	if len(j.Regions) == 0 || len(p.RemoteRegions) == 0 || slices.Contains(j.Regions, "worldwide") {
+		return true
+	}
+	return overlaps(p.RemoteRegions, j.Regions) || overlaps(p.Countries, j.Regions)
+}
+
+func overlaps(a, b []string) bool {
+	for _, v := range a {
+		if slices.Contains(b, v) {
+			return true
+		}
+	}
+	return false
+}
+
+func belowSalary(p Profile, j store.JobSummary) bool {
+	s := j.Salary
+	return p.MinSalaryMinor > 0 && s != nil && s.Period == "year" && s.Currency == p.SalaryCurrency && max(s.MinMinor, s.MaxMinor) < p.MinSalaryMinor
 }
 
 func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Scored {

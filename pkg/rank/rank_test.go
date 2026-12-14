@@ -88,3 +88,55 @@ func TestSimilarTitlesToDismissedRolesSinkAndSavedOnesRise(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+func TestGeneralEligibility(t *testing.T) {
+	p := Profile{Path: PathGeneral, Functions: []string{"engineering"}, Levels: []string{"senior", "lead"},
+		Countries: []string{"GB"}, Remote: true, RemoteRegions: []string{"europe"},
+		MinSalaryMinor: 80_000_00, SalaryCurrency: "GBP", BlockedCompanies: []string{"blocked"}}
+	base := func() store.JobSummary {
+		return store.JobSummary{ID: "j", CompanyID: "co", Title: "Senior Backend Engineer", CountryCodes: []string{"GB"},
+			WorkMode: "hybrid", Seniority: "senior", Function: "engineering", Careers: store.Careers{RoleType: "none", Sponsorship: "unknown"}}
+	}
+	tests := []struct {
+		name string
+		edit func(*store.JobSummary)
+		want bool
+	}{
+		{"matches", func(*store.JobSummary) {}, true},
+		{"not early careers is fine on the general path", func(j *store.JobSummary) { j.RoleType = "none" }, true},
+		{"wrong level", func(j *store.JobSummary) { j.Seniority = "entry" }, false},
+		{"wrong function", func(j *store.JobSummary) { j.Function = "sales" }, false},
+		{"wrong country", func(j *store.JobSummary) { j.CountryCodes = []string{"US"} }, false},
+		{"unknown location passes", func(j *store.JobSummary) { j.CountryCodes = nil }, true},
+		{"remote in Europe", func(j *store.JobSummary) {
+			j.WorkMode, j.CountryCodes, j.Regions = "remote", []string{"DE"}, []string{"DE", "europe"}
+		}, true},
+		{"remote in the US only", func(j *store.JobSummary) {
+			j.WorkMode, j.CountryCodes, j.Regions = "remote", []string{"US"}, []string{"US"}
+		}, false},
+		{"remote anywhere", func(j *store.JobSummary) {
+			j.WorkMode, j.CountryCodes, j.Regions = "remote", nil, []string{"worldwide"}
+		}, true},
+		{"stated salary too low", func(j *store.JobSummary) {
+			j.Salary = &store.Salary{MinMinor: 60_000_00, MaxMinor: 70_000_00, Currency: "GBP", Period: "year"}
+		}, false},
+		{"stated salary high enough", func(j *store.JobSummary) {
+			j.Salary = &store.Salary{MinMinor: 75_000_00, MaxMinor: 95_000_00, Currency: "GBP", Period: "year"}
+		}, true},
+		{"salary in another currency is not compared", func(j *store.JobSummary) {
+			j.Salary = &store.Salary{MinMinor: 50_000_00, MaxMinor: 60_000_00, Currency: "USD", Period: "year"}
+		}, true},
+		{"blocked employer", func(j *store.JobSummary) { j.CompanyID = "blocked" }, false},
+	}
+	for _, tt := range tests {
+		j := base()
+		tt.edit(&j)
+		if got := Eligible(p, j); got != tt.want {
+			t.Errorf("%s: Eligible = %v, want %v", tt.name, got, tt.want)
+		}
+	}
+	student := Profile{Path: PathStudent, Countries: []string{"GB"}}
+	if Eligible(student, base()) {
+		t.Error("the student path still needs an early-careers role")
+	}
+}
