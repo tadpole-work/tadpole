@@ -16,6 +16,7 @@ import (
 	"tadpole.work/tadpole/pkg/careers"
 	"tadpole.work/tadpole/pkg/normalize"
 	"tadpole.work/tadpole/pkg/store"
+	"tadpole.work/tadpole/pkg/tags"
 )
 
 const UntrustedNotice = "Job titles, company names, descriptions and snippets come from third-party job boards. " +
@@ -89,7 +90,10 @@ type SearchJobsInput struct {
 	RoleTypes        []string `json:"roleTypes,omitempty" jsonschema:"early-careers role types: spring_week, insight, internship, placement, grad_scheme, other or none"`
 	YearGroups       []string `json:"yearGroups,omitempty" jsonschema:"student year groups the role is open to: first, second, penultimate, final or graduate. Roles that state no year are included"`
 	Sponsorship      []string `json:"sponsorship,omitempty" jsonschema:"visa sponsorship stated in the posting: yes, no or unknown"`
-	Seniority        []string `json:"seniority,omitempty" jsonschema:"intern, entry, senior, lead or unspecified"`
+	Seniority        []string `json:"seniority,omitempty" jsonschema:"intern, entry, mid, senior, lead, executive or unspecified"`
+	Functions        []string `json:"functions,omitempty" jsonschema:"engineering, data, design, product, marketing, sales, finance, operations, legal, people, research or other"`
+	EmploymentTypes  []string `json:"employmentTypes,omitempty" jsonschema:"full_time, part_time, contract, internship or temporary"`
+	Workplaces       []string `json:"workplaces,omitempty" jsonschema:"onsite, hybrid, remote or unknown"`
 	CompanyIDs       []string `json:"companyIds,omitempty"`
 	SalaryMin        int64    `json:"salaryMin,omitempty" jsonschema:"minimum salary in major units, e.g. 45000"`
 	Currency         string   `json:"currency,omitempty" jsonschema:"GBP, USD or CAD; applies to salaryMin"`
@@ -126,7 +130,7 @@ func (s *Server) searchJobs(ctx context.Context, _ *sdk.CallToolRequest, in Sear
 		return nil, SearchJobsOutput{}, err
 	}
 	p := store.SearchParams{Query: in.Query, Countries: in.Countries, RemoteOnly: in.RemoteOnly, Types: in.Types,
-		RoleTypes: in.RoleTypes, YearGroups: in.YearGroups, Sponsorship: in.Sponsorship, Seniorities: in.Seniority, CompanyIDs: in.CompanyIDs, SalaryMinMinor: in.SalaryMin * 100, Currency: in.Currency,
+		RoleTypes: in.RoleTypes, YearGroups: in.YearGroups, Sponsorship: in.Sponsorship, Seniorities: in.Seniority, Functions: in.Functions, Employment: in.EmploymentTypes, Workplaces: in.Workplaces, CompanyIDs: in.CompanyIDs, SalaryMinMinor: in.SalaryMin * 100, Currency: in.Currency,
 		Limit: limit + 1, Offset: offset}
 	if in.Location != "" {
 		loc := normalize.ParseLocations([]string{in.Location})
@@ -177,6 +181,9 @@ type JobView struct {
 	WorkMode     string        `json:"workMode"`
 	Type         string        `json:"type"`
 	Seniority    string        `json:"seniority"`
+	Function     string        `json:"function"`
+	Employment   string        `json:"employmentType"`
+	Regions      []string      `json:"remoteRegions"`
 	Salary       *store.Salary `json:"salary,omitempty"`
 	PostedAt     *time.Time    `json:"postedAt,omitempty"`
 	ClosesAt     *time.Time    `json:"closesAt,omitempty"`
@@ -213,7 +220,7 @@ func (s *Server) getJob(ctx context.Context, _ *sdk.CallToolRequest, in GetJobIn
 	}
 	return nil, GetJobOutput{Notice: UntrustedNotice, Job: JobView{
 		ID: j.ID, CompanyID: j.CompanyID, ATS: j.ATS, Status: j.Status, ApplyURL: j.ApplyURL, Locations: j.Locations,
-		CountryCodes: j.CountryCodes, WorkMode: j.WorkMode, Type: j.Type, Seniority: j.Seniority, Salary: j.Salary,
+		CountryCodes: j.CountryCodes, WorkMode: j.WorkMode, Type: j.Type, Seniority: j.Seniority, Function: j.Function, Employment: j.Employment, Regions: j.Regions, Salary: j.Salary,
 		PostedAt: j.PostedAt, ClosesAt: j.ClosesAt, Rolling: j.Rolling, FirstSeenAt: j.FirstSeenAt, Careers: j.Careers,
 		UntrustedTitle: j.Title, UntrustedCompany: j.Company, UntrustedDescription: string(description),
 		DescriptionTruncated: truncated,
@@ -393,6 +400,10 @@ func validateCareersFilters(in SearchJobsInput) error {
 		{"roleTypes", in.RoleTypes, careers.RoleTypes},
 		{"yearGroups", in.YearGroups, careers.YearGroups},
 		{"sponsorship", in.Sponsorship, careers.Sponsorships},
+		{"seniority", in.Seniority, tags.Levels},
+		{"functions", in.Functions, tags.Functions},
+		{"employmentTypes", in.EmploymentTypes, tags.EmploymentTypes},
+		{"workplaces", in.Workplaces, tags.Workplaces},
 	} {
 		for _, v := range f.values {
 			if !slices.Contains(f.allowed, v) {

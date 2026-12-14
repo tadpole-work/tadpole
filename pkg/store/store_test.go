@@ -186,3 +186,37 @@ func TestSearchRanksAndFilters(t *testing.T) {
 		t.Fatalf("empty query lists open jobs: %v", got)
 	}
 }
+
+func TestTagPassFillsGeneralTags(t *testing.T) {
+	ctx := context.Background()
+	s, _ := openTemp(t)
+	ids := seedCompanies(t, s, 1)
+	if err := s.CreateRun(ctx, "run1", "manual"); err != nil {
+		t.Fatal(err)
+	}
+	remote := job("1", "Data Engineer", "gb:london", "GB", "You have 3+ years of experience. This role is fully remote within the UK.")
+	remote.WorkMode = "unknown"
+	lead := job("2", "Head of Design", "gb:london", "GB", "Lead the design team.")
+	berlin := job("3", "Senior Backend Engineer", "de:berlin", "DE", "Hybrid, 2 days a week in the office.")
+	berlin.WorkMode = "hybrid"
+	if _, err := s.RecordCrawl(ctx, CrawlOutcome{RunID: "run1", CompanyID: ids[0], Status: "ok",
+		ListedExternalIDs: []string{"1", "2", "3"}, Jobs: []normalize.Job{remote, lead, berlin}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.SearchJobs(ctx, SearchParams{Seniorities: []string{"mid"}, Workplaces: []string{"remote"}, Countries: []string{"GB"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Title != "Data Engineer" || got[0].Function != "data" || got[0].WorkMode != "remote" ||
+		len(got[0].Regions) != 1 || got[0].Regions[0] != "GB" {
+		t.Fatalf("mid remote GB: %+v", got)
+	}
+	got, err = s.SearchJobs(ctx, SearchParams{Functions: []string{"design"}, Seniorities: []string{"lead"}})
+	if err != nil || len(got) != 1 || got[0].Title != "Head of Design" {
+		t.Fatalf("design leads: %+v %v", got, err)
+	}
+	got, err = s.SearchJobs(ctx, SearchParams{Seniorities: []string{"senior"}, Workplaces: []string{"hybrid"}, Countries: []string{"DE"}})
+	if err != nil || len(got) != 1 || got[0].Employment != "full_time" {
+		t.Fatalf("senior hybrid DE: %+v %v", got, err)
+	}
+}

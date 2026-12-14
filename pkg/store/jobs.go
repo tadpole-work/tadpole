@@ -26,7 +26,7 @@ type JobDetail struct {
 
 func (s *Store) GetJob(ctx context.Context, id string) (JobDetail, error) {
 	var j JobDetail
-	var locations, places, countries string
+	var locations, places, countries, regions string
 	var posted, closes, closed sql.NullInt64
 	var firstSeen, lastSeen int64
 	var salaryMin, salaryMax sql.NullInt64
@@ -34,13 +34,13 @@ func (s *Store) GetJob(ctx context.Context, id string) (JobDetail, error) {
 	var years string
 	var opens sql.NullInt64
 	err := s.read.QueryRowContext(ctx, `SELECT j.id, j.title, c.name, c.id, c.ats_type, c.board_slug, j.external_id, j.locations_raw,
-			j.place_ids, j.country_codes, j.work_mode, j.opportunity_type, j.seniority, j.salary_min_minor,
+			j.place_ids, j.country_codes, j.work_mode, j.opportunity_type, j.level, j.function, j.employment_type, j.remote_regions, j.salary_min_minor,
 			j.salary_max_minor, j.salary_currency, j.salary_period, j.posted_at, j.closes_at, j.rolling, j.status,
 			j.first_seen_at, j.last_seen_at, j.closed_at, j.apply_url, j.description_md,
 			j.role_type, j.year_eligibility, j.opens_at, j.sponsorship
 		FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.id = ?`, id).Scan(
 		&j.ID, &j.Title, &j.Company, &j.CompanyID, &j.ATS, &j.BoardSlug, &j.ExternalID, &locations, &places, &countries,
-		&j.WorkMode, &j.Type, &j.Seniority, &salaryMin, &salaryMax, &currency, &period, &posted, &closes,
+		&j.WorkMode, &j.Type, &j.Seniority, &j.Function, &j.Employment, &regions, &salaryMin, &salaryMax, &currency, &period, &posted, &closes,
 		&j.Rolling, &j.Status, &firstSeen, &lastSeen, &closed, &j.ApplyURL, &j.DescriptionMD,
 		&roleType, &years, &opens, &j.Sponsorship)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -49,7 +49,7 @@ func (s *Store) GetJob(ctx context.Context, id string) (JobDetail, error) {
 	if err != nil {
 		return JobDetail{}, err
 	}
-	for dst, src := range map[*[]string]string{&j.Locations: locations, &j.PlaceIDs: places, &j.CountryCodes: countries} {
+	for dst, src := range map[*[]string]string{&j.Locations: locations, &j.PlaceIDs: places, &j.CountryCodes: countries, &j.Regions: regions} {
 		if err := json.Unmarshal([]byte(src), dst); err != nil {
 			return JobDetail{}, err
 		}
