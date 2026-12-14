@@ -17,7 +17,6 @@ type JobDetail struct {
 	BoardSlug     string     `json:"boardSlug"`
 	DescriptionMD string     `json:"descriptionMarkdown"`
 	PlaceIDs      []string   `json:"placeIds"`
-	CountryCodes  []string   `json:"countryCodes"`
 	Rolling       bool       `json:"rolling"`
 	Status        string     `json:"status"`
 	LastSeenAt    time.Time  `json:"lastSeenAt"`

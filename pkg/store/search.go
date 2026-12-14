@@ -46,23 +46,24 @@ type Salary struct {
 }
 
 type JobSummary struct {
-	ID          string     `json:"id"`
-	Title       string     `json:"title"`
-	Company     string     `json:"company"`
-	CompanyID   string     `json:"companyId"`
-	Locations   []string   `json:"locations"`
-	WorkMode    string     `json:"workMode"`
-	Type        string     `json:"type"`
-	Seniority   string     `json:"seniority"`
-	Function    string     `json:"function"`
-	Employment  string     `json:"employmentType"`
-	Regions     []string   `json:"remoteRegions"`
-	Salary      *Salary    `json:"salary,omitempty"`
-	PostedAt    *time.Time `json:"postedAt,omitempty"`
-	ClosesAt    *time.Time `json:"closesAt,omitempty"`
-	FirstSeenAt time.Time  `json:"firstSeenAt"`
-	ApplyURL    string     `json:"applyUrl"`
-	Snippet     string     `json:"snippet"`
+	ID           string     `json:"id"`
+	Title        string     `json:"title"`
+	Company      string     `json:"company"`
+	CompanyID    string     `json:"companyId"`
+	Locations    []string   `json:"locations"`
+	CountryCodes []string   `json:"countryCodes"`
+	WorkMode     string     `json:"workMode"`
+	Type         string     `json:"type"`
+	Seniority    string     `json:"seniority"`
+	Function     string     `json:"function"`
+	Employment   string     `json:"employmentType"`
+	Regions      []string   `json:"remoteRegions"`
+	Salary       *Salary    `json:"salary,omitempty"`
+	PostedAt     *time.Time `json:"postedAt,omitempty"`
+	ClosesAt     *time.Time `json:"closesAt,omitempty"`
+	FirstSeenAt  time.Time  `json:"firstSeenAt"`
+	ApplyURL     string     `json:"applyUrl"`
+	Snippet      string     `json:"snippet"`
 	Careers
 }
 
@@ -160,14 +161,14 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 	var out []JobSummary
 	for rows.Next() {
 		var j JobSummary
-		var locations, description, regions string
+		var locations, countries, description, regions string
 		var posted, closes sql.NullInt64
 		var firstSeen int64
 		var salaryMin, salaryMax sql.NullInt64
 		var currency, period, roleType sql.NullString
 		var years string
 		var opens sql.NullInt64
-		if err := rows.Scan(&j.ID, &j.Title, &j.Company, &j.CompanyID, &locations, &j.WorkMode, &j.Type, &j.Seniority,
+		if err := rows.Scan(&j.ID, &j.Title, &j.Company, &j.CompanyID, &locations, &countries, &j.WorkMode, &j.Type, &j.Seniority,
 			&j.Function, &j.Employment, &regions, &salaryMin, &salaryMax, &currency, &period, &posted, &closes, &firstSeen, &j.ApplyURL, &description,
 			&roleType, &years, &opens, &j.Sponsorship); err != nil {
 			return nil, err
@@ -179,6 +180,9 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 			return nil, err
 		}
 		if err := json.Unmarshal([]byte(regions), &j.Regions); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal([]byte(countries), &j.CountryCodes); err != nil {
 			return nil, err
 		}
 		if salaryMin.Valid && currency.Valid {
@@ -197,7 +201,7 @@ func buildSearch(p SearchParams, pg bool) (string, []any) {
 	var b strings.Builder
 	var args []any
 	match := ftsQuery(p.Query)
-	b.WriteString(`SELECT j.id, j.title, c.name, c.id, j.locations_raw, j.work_mode, j.opportunity_type, j.level,
+	b.WriteString(`SELECT j.id, j.title, c.name, c.id, j.locations_raw, j.country_codes, j.work_mode, j.opportunity_type, j.level,
 			j.function, j.employment_type, j.remote_regions,
 			j.salary_min_minor, j.salary_max_minor, j.salary_currency, j.salary_period, j.posted_at, j.closes_at,
 			j.first_seen_at, j.apply_url, substr(j.description_md, 1, 2000),
