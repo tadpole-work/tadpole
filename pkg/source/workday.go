@@ -17,7 +17,7 @@ type Workday struct {
 	Client     *fetch.Client
 	BaseURL    string
 	Wait       func(ctx context.Context, host string) error
-	WantDetail func(title string) bool
+	WantDetail func(title, location string) bool
 }
 
 const (
@@ -140,7 +140,7 @@ func (w Workday) Fetch(ctx context.Context, slug, _ string) (Result, error) {
 			Locations:  []string{p.LocationsText},
 			ApplyURL:   origin + "/" + b.site + p.ExternalPath,
 		}
-		if !workdaySenior.MatchString(p.Title) && (w.WantDetail == nil || w.WantDetail(p.Title)) {
+		if w.wantDetail(p) {
 			res, err := w.request(ctx, origin, func() (fetch.Response, error) { return w.Client.Get(ctx, api+p.ExternalPath, "") })
 			if err != nil {
 				return Result{Status: StatusError}, err
@@ -162,6 +162,13 @@ func (w Workday) Fetch(ctx context.Context, slug, _ string) (Result, error) {
 		return Result{Status: StatusError}, err
 	}
 	return Result{Status: StatusOK, HTTPStatus: http.StatusOK, Raw: raw, Jobs: jobs}, nil
+}
+
+func (w Workday) wantDetail(p workdayPosting) bool {
+	if w.WantDetail == nil {
+		return !workdaySenior.MatchString(p.Title)
+	}
+	return w.WantDetail(p.Title, p.LocationsText)
 }
 
 func (w Workday) request(ctx context.Context, origin string, do func() (fetch.Response, error)) (fetch.Response, error) {
