@@ -232,7 +232,7 @@ type ApplyStats struct {
 func (s *Store) ApplyFeed(ctx context.Context, records []FeedRecord, cursor int64) (ApplyStats, error) {
 	var stats ApplyStats
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		upsert, err := tx.PrepareContext(ctx, feedUpsertSQL)
+		upsert, err := tx.PrepareContext(ctx, s.feedUpsertSQL())
 		if err != nil {
 			return err
 		}
@@ -277,6 +277,13 @@ func (s *Store) ApplyFeed(ctx context.Context, records []FeedRecord, cursor int6
 func jsonInt(n int64) string {
 	b, _ := json.Marshal(n)
 	return string(b)
+}
+
+func (s *Store) feedUpsertSQL() string {
+	if s.pg {
+		return strings.NewReplacer("min(jobs.first_seen_at", "LEAST(jobs.first_seen_at", "max(jobs.last_seen_at", "GREATEST(jobs.last_seen_at").Replace(feedUpsertSQL)
+	}
+	return feedUpsertSQL
 }
 
 const feedUpsertSQL = `INSERT INTO jobs (

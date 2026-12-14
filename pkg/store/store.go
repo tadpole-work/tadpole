@@ -15,7 +15,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-//go:embed migrations/*.sql
+//go:embed migrations/*.sql migrations/postgres/*.sql
 var migrations embed.FS
 
 type Store struct {
@@ -24,6 +24,7 @@ type Store struct {
 	path          string
 	now           func() time.Time
 	recordChanges bool
+	pg            bool
 	vectorCache   vectorCache
 }
 
@@ -32,6 +33,9 @@ func (s *Store) RecordChanges(on bool) { s.recordChanges = on }
 var ErrSchemaTooNew = errors.New("database schema is newer than this tadpole; upgrade tadpole")
 
 func Open(ctx context.Context, path string) (*Store, error) {
+	if IsPostgres(path) {
+		return openPostgres(ctx, path)
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
@@ -61,11 +65,31 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	return s, nil
 }
 
+func openPostgres(ctx context.Context, dsn string) (*Store, error) {
+	db, err := sql.Open(PostgresDriver, dsn)
+	if err != nil {
+		return nil, err
+	}
+	s := &Store{write: db, read: db, now: time.Now, pg: true}
+	if err := s.migrate(ctx); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := s.retagIfTaggerChanged(ctx); err != nil {
+		db.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
 func dsn(path, extra string) string {
 	return path + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)" + extra
 }
 
 func (s *Store) Close() error {
+	if s.pg {
+		return s.write.Close()
+	}
 	return errors.Join(s.read.Close(), s.write.Close())
 }
 
@@ -77,16 +101,22 @@ func (s *Store) Ping(ctx context.Context) error {
 
 func (s *Store) SchemaVersion(ctx context.Context) (int, error) {
 	var v int
+	if s.pg {
+		if _, err := s.write.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)`); err != nil {
+			return 0, err
+		}
+		err := s.write.QueryRowContext(ctx, `SELECT COALESCE(max(version), 0) FROM schema_version`).Scan(&v)
+		return v, err
+	}
 	err := s.write.QueryRowContext(ctx, "PRAGMA user_version").Scan(&v)
 	return v, err
 }
 
 func (s *Store) migrate(ctx context.Context) error {
-	names, err := fs.Glob(migrations, "migrations/*.sql")
+	names, err := s.migrationNames()
 	if err != nil {
 		return err
 	}
-	sort.Strings(names)
 	version, err := s.SchemaVersion(ctx)
 	if err != nil {
 		return err
@@ -103,6 +133,10 @@ func (s *Store) migrate(ctx context.Context) error {
 			if _, err := tx.ExecContext(ctx, string(body)); err != nil {
 				return fmt.Errorf("%s: %w", names[i], err)
 			}
+			if s.pg {
+				_, err := tx.ExecContext(ctx, `INSERT INTO schema_version (version) VALUES (?)`, i+1)
+				return err
+			}
 			_, err := tx.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", i+1))
 			return err
 		}); err != nil {
@@ -112,10 +146,27 @@ func (s *Store) migrate(ctx context.Context) error {
 	return nil
 }
 
+func (s *Store) migrationNames() ([]string, error) {
+	pattern := "migrations/*.sql"
+	if s.pg {
+		pattern = "migrations/postgres/*.sql"
+	}
+	names, err := fs.Glob(migrations, pattern)
+	sort.Strings(names)
+	return names, err
+}
+
+const writerLock = 7_470_501
+
 func (s *Store) inTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 	tx, err := s.write.BeginTx(ctx, nil)
 	if err != nil {
 		return err
+	}
+	if s.pg {
+		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(?)`, writerLock); err != nil {
+			return errors.Join(err, tx.Rollback())
+		}
 	}
 	if err := fn(tx); err != nil {
 		return errors.Join(err, tx.Rollback())

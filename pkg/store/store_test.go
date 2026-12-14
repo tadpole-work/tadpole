@@ -2,10 +2,12 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
-	"io/fs"
+	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -16,6 +18,9 @@ import (
 func openTemp(t *testing.T) (*Store, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "tadpole.db")
+	if base := os.Getenv("TADPOLE_TEST_POSTGRES"); base != "" {
+		path = tempSchema(t, base)
+	}
 	s, err := Open(context.Background(), path)
 	if err != nil {
 		t.Fatal(err)
@@ -27,7 +32,7 @@ func openTemp(t *testing.T) (*Store, string) {
 func TestOpenMigratesOnceAndRejectsNewerSchema(t *testing.T) {
 	ctx := context.Background()
 	s, path := openTemp(t)
-	names, _ := fs.Glob(migrations, "migrations/*.sql")
+	names, _ := s.migrationNames()
 	if v, err := s.SchemaVersion(ctx); err != nil || v != len(names) {
 		t.Fatalf("version = %d, %v", v, err)
 	}
@@ -35,7 +40,11 @@ func TestOpenMigratesOnceAndRejectsNewerSchema(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reopen: %v", err)
 	}
-	if _, err := again.write.ExecContext(ctx, "PRAGMA user_version = 99"); err != nil {
+	bump := "PRAGMA user_version = 99"
+	if again.pg {
+		bump = "INSERT INTO schema_version (version) VALUES (99)"
+	}
+	if _, err := again.write.ExecContext(ctx, bump); err != nil {
 		t.Fatal(err)
 	}
 	again.Close()
@@ -219,4 +228,29 @@ func TestTagPassFillsGeneralTags(t *testing.T) {
 	if err != nil || len(got) != 1 || got[0].Employment != "full_time" {
 		t.Fatalf("senior hybrid DE: %+v %v", got, err)
 	}
+}
+
+func tempSchema(t *testing.T, base string) string {
+	t.Helper()
+	db, err := sql.Open(PostgresDriver, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	name := strings.ToLower(strings.NewReplacer("/", "_", "#", "_").Replace(t.Name()))
+	schema := fmt.Sprintf("t_%.30s_%d", name, time.Now().UnixNano())
+	if _, err := db.Exec(`CREATE SCHEMA ` + schema); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if db, err := sql.Open(PostgresDriver, base); err == nil {
+			_, _ = db.Exec(`DROP SCHEMA ` + schema + ` CASCADE`)
+			db.Close()
+		}
+	})
+	sep := "?"
+	if strings.Contains(base, "?") {
+		sep = "&"
+	}
+	return base + sep + "search_path=" + schema
 }

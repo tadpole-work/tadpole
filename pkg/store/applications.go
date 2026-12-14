@@ -184,7 +184,7 @@ func (s *Store) transition(ctx context.Context, id string, from []AppState, to A
 	all := append([]any{string(to), unixMilli(s.now())}, args...)
 	all = append(all, id, string(fromJSON))
 	res, err := s.write.ExecContext(ctx, `UPDATE applications SET `+assignments+`
-		WHERE id = ? AND state IN (SELECT value FROM json_each(?))`, all...)
+		WHERE id = ? AND state IN (`+jsonValues(s.pg, "?")+`)`, all...)
 	if err != nil {
 		return err
 	}
@@ -293,7 +293,7 @@ func (s *Store) GetApplication(ctx context.Context, id string) (Application, err
 func (s *Store) ListApplications(ctx context.Context, states []AppState, limit int) ([]Application, error) {
 	encoded, _ := json.Marshal(states)
 	rows, err := s.read.QueryContext(ctx, `SELECT `+applicationColumns+applicationJoins+`
-		WHERE (? = 'null' OR ? = '[]' OR a.state IN (SELECT value FROM json_each(?)))
+		WHERE (? = 'null' OR ? = '[]' OR a.state IN (`+jsonValues(s.pg, "?")+`))
 		ORDER BY a.updated_at DESC LIMIT ?`, string(encoded), string(encoded), string(encoded), max(limit, 1))
 	if err != nil {
 		return nil, err
