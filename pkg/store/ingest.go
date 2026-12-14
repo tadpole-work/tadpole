@@ -137,7 +137,7 @@ func (s *Store) RecordCrawl(ctx context.Context, o CrawlOutcome) (IngestStats, e
 			return err
 		case "ok":
 			var err error
-			stats, err = ingest(ctx, tx, o, now, s.recordChanges)
+			stats, err = s.ingest(ctx, tx, o, now)
 			return err
 		}
 		return nil
@@ -145,7 +145,7 @@ func (s *Store) RecordCrawl(ctx context.Context, o CrawlOutcome) (IngestStats, e
 	return stats, err
 }
 
-func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64, recordChanges bool) (IngestStats, error) {
+func (s *Store) ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64) (IngestStats, error) {
 	var stats IngestStats
 	known, err := knownJobs(ctx, tx, o.CompanyID)
 	if err != nil {
@@ -194,14 +194,14 @@ func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64, recordCh
 				return stats, err
 			}
 		}
-		if recordChanges {
+		if s.recordChanges {
 			if _, err := stmts.change.ExecContext(ctx, id, "upsert", now); err != nil {
 				return stats, err
 			}
 		}
 	}
 
-	if err := markSeen(ctx, tx, o.CompanyID, unchanged, now); err != nil {
+	if err := s.markSeen(ctx, tx, o.CompanyID, unchanged, now); err != nil {
 		return stats, err
 	}
 	listed, err := json.Marshal(nonNil(o.ListedExternalIDs))
@@ -209,7 +209,7 @@ func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64, recordCh
 		return stats, err
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE jobs SET missed_crawls = missed_crawls + 1
-		WHERE company_id = ? AND status = 'open' AND external_id NOT IN (SELECT value FROM json_each(?))`,
+		WHERE company_id = ? AND status = 'open' AND external_id NOT IN (`+jsonValues(s.pg, "?")+`)`,
 		o.CompanyID, string(listed)); err != nil {
 		return stats, err
 	}
@@ -218,7 +218,7 @@ func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64, recordCh
 		return stats, err
 	}
 	stats.Closed = len(closed)
-	if recordChanges {
+	if s.recordChanges {
 		for _, id := range closed {
 			if _, err := stmts.change.ExecContext(ctx, id, "close", now); err != nil {
 				return stats, err
@@ -231,7 +231,7 @@ func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64, recordCh
 			return stats, err
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE jobs SET duplicate_of = NULL
-			WHERE duplicate_of IN (SELECT value FROM json_each(?)) AND status = 'open'`, string(closedIDs)); err != nil {
+			WHERE duplicate_of IN (`+jsonValues(s.pg, "?")+`) AND status = 'open'`, string(closedIDs)); err != nil {
 			return stats, err
 		}
 	}
@@ -244,7 +244,7 @@ func rowHash(j normalize.Job) string {
 	return hex.EncodeToString(sum[:16])
 }
 
-func markSeen(ctx context.Context, tx *sql.Tx, companyID string, externalIDs []string, now int64) error {
+func (s *Store) markSeen(ctx context.Context, tx *sql.Tx, companyID string, externalIDs []string, now int64) error {
 	if len(externalIDs) == 0 {
 		return nil
 	}
@@ -253,7 +253,7 @@ func markSeen(ctx context.Context, tx *sql.Tx, companyID string, externalIDs []s
 		return err
 	}
 	_, err = tx.ExecContext(ctx, `UPDATE jobs SET last_seen_at = ?, missed_crawls = 0
-		WHERE company_id = ? AND external_id IN (SELECT value FROM json_each(?))`, now, companyID, string(encoded))
+		WHERE company_id = ? AND external_id IN (`+jsonValues(s.pg, "?")+`)`, now, companyID, string(encoded))
 	return err
 }
 

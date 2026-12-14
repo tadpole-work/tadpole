@@ -56,3 +56,25 @@ jobs:
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - run: CGO_ENABLED=0 go build -o bin/tadpole ./cmd/tadpole
 
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: tadpole
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+      - run: go test -race ./pkg/store
+        env:
+          TADPOLE_TEST_POSTGRES: postgres://postgres:test@localhost:5432/tadpole?sslmode=disable

@@ -151,7 +151,7 @@ func fuse(lists ...[]JobSummary) []JobSummary {
 }
 
 func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary, error) {
-	q, args := buildSearch(p)
+	q, args := buildSearch(p, s.pg)
 	rows, err := s.read.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
@@ -193,7 +193,7 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 	return out, rows.Err()
 }
 
-func buildSearch(p SearchParams) (string, []any) {
+func buildSearch(p SearchParams, pg bool) (string, []any) {
 	var b strings.Builder
 	var args []any
 	match := ftsQuery(p.Query)
@@ -203,7 +203,11 @@ func buildSearch(p SearchParams) (string, []any) {
 			j.first_seen_at, j.apply_url, substr(j.description_md, 1, 2000),
 			j.role_type, j.year_eligibility, j.opens_at, j.sponsorship
 		FROM jobs j JOIN companies c ON c.id = j.company_id`)
-	if match != "" {
+	switch {
+	case match != "" && pg:
+		b.WriteString(` JOIN jobs_fts ON jobs_fts.rowid = j.rowid AND jobs_fts.tsv @@ websearch_to_tsquery('english', ?)`)
+		args = append(args, match)
+	case match != "":
 		b.WriteString(` JOIN jobs_fts ON jobs_fts.rowid = j.rowid AND jobs_fts MATCH ?`)
 		args = append(args, match)
 	}
@@ -213,7 +217,7 @@ func buildSearch(p SearchParams) (string, []any) {
 			return
 		}
 		encoded, _ := json.Marshal(values)
-		b.WriteString(` AND ` + column + ` IN (SELECT value FROM json_each(?))`)
+		b.WriteString(` AND ` + column + ` IN (` + jsonValues(pg, "?") + `)`)
 		args = append(args, string(encoded))
 	}
 	overlaps := func(column string, values []string) {
@@ -221,7 +225,7 @@ func buildSearch(p SearchParams) (string, []any) {
 			return
 		}
 		encoded, _ := json.Marshal(values)
-		b.WriteString(` AND EXISTS (SELECT 1 FROM json_each(` + column + `) WHERE value IN (SELECT value FROM json_each(?)))`)
+		b.WriteString(` AND EXISTS (SELECT 1 FROM (` + jsonValues(pg, column) + `) v WHERE v.value IN (` + jsonValues(pg, "?") + `))`)
 		args = append(args, string(encoded))
 	}
 	overlaps("j.place_ids", p.PlaceIDs)
@@ -231,7 +235,7 @@ func buildSearch(p SearchParams) (string, []any) {
 	anyOf("j.sponsorship", p.Sponsorship)
 	if len(p.YearGroups) > 0 {
 		encoded, _ := json.Marshal(p.YearGroups)
-		b.WriteString(` AND (json_array_length(j.year_eligibility) = 0 OR EXISTS (SELECT 1 FROM json_each(j.year_eligibility) WHERE value IN (SELECT value FROM json_each(?))))`)
+		b.WriteString(` AND (j.year_eligibility IN ('[]', '[ ]') OR EXISTS (SELECT 1 FROM (` + jsonValues(pg, "j.year_eligibility") + `) v WHERE v.value IN (` + jsonValues(pg, "?") + `)))`)
 		args = append(args, string(encoded))
 	}
 	anyOf("j.level", p.Seniorities)
@@ -241,7 +245,7 @@ func buildSearch(p SearchParams) (string, []any) {
 	anyOf("j.company_id", p.CompanyIDs)
 	if p.onlyIDs != nil {
 		encoded, _ := json.Marshal(p.onlyIDs)
-		b.WriteString(` AND j.id IN (SELECT value FROM json_each(?))`)
+		b.WriteString(` AND j.id IN (` + jsonValues(pg, "?") + `)`)
 		args = append(args, string(encoded))
 	}
 	if p.RemoteOnly {
@@ -266,8 +270,15 @@ func buildSearch(p SearchParams) (string, []any) {
 	switch {
 	case p.onlyIDs != nil:
 		encoded, _ := json.Marshal(p.onlyIDs)
-		b.WriteString(` ORDER BY (SELECT key FROM json_each(?) WHERE value = j.id)`)
+		if pg {
+			b.WriteString(` ORDER BY array_position(ARRAY(` + jsonValues(pg, "?") + `), j.id)`)
+		} else {
+			b.WriteString(` ORDER BY (SELECT key FROM json_each(?) WHERE value = j.id)`)
+		}
 		args = append(args, string(encoded))
+	case match != "" && pg:
+		b.WriteString(` ORDER BY ts_rank(jobs_fts.tsv, websearch_to_tsquery('english', ?), 1) DESC, j.first_seen_at DESC`)
+		args = append(args, match)
 	case match != "":
 		b.WriteString(` ORDER BY bm25(jobs_fts, 10.0, 4.0, 2.0, 1.0), j.first_seen_at DESC`)
 	default:

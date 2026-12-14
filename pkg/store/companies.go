@@ -108,7 +108,7 @@ func (s *Store) ClaimDue(ctx context.Context, p ClaimParams) ([]Claimed, error) 
 				WHERE enabled = 1
 					AND (lease_until IS NULL OR lease_until < ?)
 					AND (last_crawled_at IS NULL OR last_crawled_at <= ?)
-					AND (? = '[]' OR id IN (SELECT value FROM json_each(?)))
+					AND (? = '[]' OR id IN (`+jsonValues(s.pg, "?")+`))
 				ORDER BY last_crawled_at IS NOT NULL, last_crawled_at
 				LIMIT ?
 			)
