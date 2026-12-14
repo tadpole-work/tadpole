@@ -70,7 +70,7 @@ func (r Registry) Get(ats string) (Source, error) {
 	return s, nil
 }
 
-func NewRegistry(c *fetch.Client, wait func(ctx context.Context, host string) error, wantDetail func(title string) bool) Registry {
+func NewRegistry(c *fetch.Client, wait func(ctx context.Context, host string) error, wantDetail func(title, location string) bool) Registry {
 	return Registry{
 		"greenhouse": Greenhouse{Client: c, BaseURL: "https://boards-api.greenhouse.io"},
 		"lever":      Lever{Client: c, BaseURL: "https://api.lever.co"},
