@@ -2,7 +2,7 @@
 
 **Find your next job on autopilot.** tadpole is an open-source job crawler your AI agent drives.
 
-Looking for a job is a second job. Job sites repost the same role under new titles and leave it up long after it closed, and every application means typing the same CV into a new form. tadpole does that part for you: it crawls employers' own job boards (Greenhouse, Lever, Ashby and Workday) into a SQLite database on your machine, your agent searches it and fills the forms, and nothing is sent until you approve it. Search from Claude Code, Claude Desktop, Cursor or Codex over MCP, from a local dashboard, or from the command line.
+Looking for a job is a second job. Job sites repost the same role under new titles and leave it up long after it closed, and every application means typing the same CV into a new form. tadpole does that part for you: it crawls employers' own job boards (Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, Teamtailor, Recruitee and Personio) into a SQLite database on your machine, your agent searches it and fills the forms, and nothing is sent until you approve it. Search from Claude Code, Claude Desktop, Cursor or Codex over MCP, from a local dashboard, or from the command line.
 
 It never crawls LinkedIn, Indeed or other aggregators. It reads only public applicant tracking system APIs, with per-host rate limits and conditional requests.
 

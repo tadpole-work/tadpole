@@ -72,10 +72,15 @@ func (r Registry) Get(ats string) (Source, error) {
 
 func NewRegistry(c *fetch.Client, wait func(ctx context.Context, host string) error, wantDetail func(title string) bool) Registry {
 	return Registry{
-		"greenhouse": Greenhouse{Client: c, BaseURL: "https://boards-api.greenhouse.io"},
-		"lever":      Lever{Client: c, BaseURL: "https://api.lever.co"},
-		"ashby":      Ashby{Client: c, BaseURL: "https://api.ashbyhq.com"},
-		"workday":    Workday{Client: c, Wait: wait, WantDetail: wantDetail},
+		"greenhouse":      Greenhouse{Client: c, BaseURL: "https://boards-api.greenhouse.io"},
+		"lever":           Lever{Client: c, BaseURL: "https://api.lever.co"},
+		"ashby":           Ashby{Client: c, BaseURL: "https://api.ashbyhq.com"},
+		"workday":         Workday{Client: c, Wait: wait, WantDetail: wantDetail},
+		"workable":        Workable{Client: c, BaseURL: "https://apply.workable.com"},
+		"smartrecruiters": SmartRecruiters{Client: c, BaseURL: "https://api.smartrecruiters.com", WantDetail: wantDetail},
+		"teamtailor":      Teamtailor{Client: c},
+		"recruitee":       Recruitee{Client: c},
+		"personio":        Personio{Client: c},
 	}
 }
 
