@@ -17,6 +17,7 @@ import (
 	"tadpole.work/tadpole/internal/discover"
 	"tadpole.work/tadpole/pkg/normalize"
 	"tadpole.work/tadpole/pkg/store"
+	"tadpole.work/tadpole/pkg/tags"
 )
 
 //go:embed templates/*.html
@@ -206,7 +207,7 @@ type jobsData struct {
 }
 
 var (
-	seniorities = []string{"intern", "entry", "senior", "lead", "unspecified"}
+	seniorities = tags.Levels
 	windows     = map[string]time.Duration{"24h": 24 * time.Hour, "7d": 7 * 24 * time.Hour, "30d": 30 * 24 * time.Hour}
 )
 

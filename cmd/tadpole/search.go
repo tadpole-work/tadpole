@@ -20,7 +20,9 @@ func runSearch(ctx context.Context, e *env, args []string) error {
 	country := fs.String("country", "", "comma-separated ISO country codes, e.g. GB,US")
 	remote := fs.Bool("remote", false, "remote roles only")
 	types := fs.String("type", "", "comma-separated opportunity types, e.g. summer_internship,graduate_scheme")
-	seniority := fs.String("seniority", "", "comma-separated: intern, entry, senior, lead, unspecified")
+	seniority := fs.String("seniority", "", "comma-separated: intern, entry, mid, senior, lead, executive, unspecified")
+	function := fs.String("function", "", "comma-separated, e.g. engineering,data")
+	workplace := fs.String("workplace", "", "comma-separated: onsite, hybrid, remote")
 	company := fs.String("company", "", "comma-separated company ids or board slugs")
 	since := fs.String("since", "", "posted within, e.g. 24h, 7d, 2w")
 	closesWithin := fs.String("closes-within", "", "closing date within, e.g. 14d")
@@ -37,6 +39,7 @@ func runSearch(ctx context.Context, e *env, args []string) error {
 	p := store.SearchParams{
 		Query: strings.Join(positional, " "), RemoteOnly: *remote, Limit: *limit,
 		Countries: upperList(*country), Types: list(*types), Seniorities: list(*seniority),
+		Functions: list(*function), Workplaces: list(*workplace),
 		SalaryMinMinor: *salaryMin * 100, Currency: strings.ToUpper(*currency),
 	}
 	if *loc != "" {

@@ -20,6 +20,9 @@ type SearchParams struct {
 	YearGroups     []string
 	Sponsorship    []string
 	Seniorities    []string
+	Functions      []string
+	Employment     []string
+	Workplaces     []string
 	CompanyIDs     []string
 	SalaryMinMinor int64
 	Currency       string
@@ -51,6 +54,9 @@ type JobSummary struct {
 	WorkMode    string     `json:"workMode"`
 	Type        string     `json:"type"`
 	Seniority   string     `json:"seniority"`
+	Function    string     `json:"function"`
+	Employment  string     `json:"employmentType"`
+	Regions     []string   `json:"remoteRegions"`
 	Salary      *Salary    `json:"salary,omitempty"`
 	PostedAt    *time.Time `json:"postedAt,omitempty"`
 	ClosesAt    *time.Time `json:"closesAt,omitempty"`
@@ -154,7 +160,7 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 	var out []JobSummary
 	for rows.Next() {
 		var j JobSummary
-		var locations, description string
+		var locations, description, regions string
 		var posted, closes sql.NullInt64
 		var firstSeen int64
 		var salaryMin, salaryMax sql.NullInt64
@@ -162,7 +168,7 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 		var years string
 		var opens sql.NullInt64
 		if err := rows.Scan(&j.ID, &j.Title, &j.Company, &j.CompanyID, &locations, &j.WorkMode, &j.Type, &j.Seniority,
-			&salaryMin, &salaryMax, &currency, &period, &posted, &closes, &firstSeen, &j.ApplyURL, &description,
+			&j.Function, &j.Employment, &regions, &salaryMin, &salaryMax, &currency, &period, &posted, &closes, &firstSeen, &j.ApplyURL, &description,
 			&roleType, &years, &opens, &j.Sponsorship); err != nil {
 			return nil, err
 		}
@@ -170,6 +176,9 @@ func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary
 			return nil, err
 		}
 		if err := json.Unmarshal([]byte(locations), &j.Locations); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal([]byte(regions), &j.Regions); err != nil {
 			return nil, err
 		}
 		if salaryMin.Valid && currency.Valid {
@@ -188,7 +197,8 @@ func buildSearch(p SearchParams) (string, []any) {
 	var b strings.Builder
 	var args []any
 	match := ftsQuery(p.Query)
-	b.WriteString(`SELECT j.id, j.title, c.name, c.id, j.locations_raw, j.work_mode, j.opportunity_type, j.seniority,
+	b.WriteString(`SELECT j.id, j.title, c.name, c.id, j.locations_raw, j.work_mode, j.opportunity_type, j.level,
+			j.function, j.employment_type, j.remote_regions,
 			j.salary_min_minor, j.salary_max_minor, j.salary_currency, j.salary_period, j.posted_at, j.closes_at,
 			j.first_seen_at, j.apply_url, substr(j.description_md, 1, 2000),
 			j.role_type, j.year_eligibility, j.opens_at, j.sponsorship
@@ -224,7 +234,10 @@ func buildSearch(p SearchParams) (string, []any) {
 		b.WriteString(` AND (json_array_length(j.year_eligibility) = 0 OR EXISTS (SELECT 1 FROM json_each(j.year_eligibility) WHERE value IN (SELECT value FROM json_each(?))))`)
 		args = append(args, string(encoded))
 	}
-	anyOf("j.seniority", p.Seniorities)
+	anyOf("j.level", p.Seniorities)
+	anyOf("j.function", p.Functions)
+	anyOf("j.employment_type", p.Employment)
+	anyOf("j.work_mode", p.Workplaces)
 	anyOf("j.company_id", p.CompanyIDs)
 	if p.onlyIDs != nil {
 		encoded, _ := json.Marshal(p.onlyIDs)
