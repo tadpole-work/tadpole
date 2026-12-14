@@ -65,6 +65,7 @@ func (c *Client) request(ctx context.Context, method, path string, body io.Reade
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Key)
 	req.Header.Set("X-Tadpole-Machine", c.MachineID)
+	req.Header.Set(SchemaHeader, SchemaVersion)
 	if syncID != "" {
 		req.Header.Set("X-Tadpole-Sync", syncID)
 	}

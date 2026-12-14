@@ -17,7 +17,7 @@ import (
 
 const UserFileName = "seeds.yaml"
 
-var CrawlableATS = []string{"greenhouse", "lever", "ashby", "workday"}
+var CrawlableATS = []string{"greenhouse", "lever", "ashby", "workday", "workable", "smartrecruiters", "teamtailor", "recruitee", "personio"}
 
 type Employer struct {
 	Name       string   `yaml:"name"`

@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -73,5 +74,21 @@ func TestGivesUpWhenTheServerAsksForALongWait(t *testing.T) {
 	res, err := (&Client{HTTP: srv.Client()}).Get(context.Background(), srv.URL, "")
 	if err != nil || res.Status != http.StatusTooManyRequests || res.RetryAfter != time.Hour || calls.Load() != 1 {
 		t.Fatalf("status %d retryAfter %v after %d calls: %v", res.Status, res.RetryAfter, calls.Load(), err)
+	}
+}
+
+func TestNewPublicRefusesLocalAddresses(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("{}")) }))
+	defer srv.Close()
+	if _, err := NewPublic().Get(context.Background(), srv.URL, ""); !errors.Is(err, ErrNotPublic) {
+		t.Fatalf("loopback: want ErrNotPublic, got %v", err)
+	}
+	for addr, want := range map[string]bool{
+		"8.8.8.8": true, "2606:4700::1111": true, "127.0.0.1": false, "10.1.2.3": false, "192.168.0.1": false,
+		"169.254.169.254": false, "100.64.0.1": false, "::1": false, "fd00::1": false, "::ffff:127.0.0.1": false, "0.0.0.0": false,
+	} {
+		if got := Public(netip.MustParseAddr(addr)); got != want {
+			t.Errorf("Public(%s) = %v, want %v", addr, got, want)
+		}
 	}
 }

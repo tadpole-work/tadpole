@@ -254,3 +254,42 @@ func tempSchema(t *testing.T, base string) string {
 	}
 	return base + sep + "search_path=" + schema
 }
+
+func TestATSMigrationKeepsJobs(t *testing.T) {
+	ctx := context.Background()
+	s, path := openTemp(t)
+	if s.pg {
+		t.Skip("the table rebuild is SQLite only")
+	}
+	ids := seedCompanies(t, s, 1)
+	if err := s.CreateRun(ctx, "run1", "manual"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.RecordCrawl(ctx, CrawlOutcome{RunID: "run1", CompanyID: ids[0], Status: "ok", ListedExternalIDs: []string{"1"},
+		Jobs: []normalize.Job{job("1", "Backend Engineer", "gb:london", "GB", "Go services.")}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.write.ExecContext(ctx, "PRAGMA user_version = 5"); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+	again, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	var jobs, results int
+	if err := again.write.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM jobs), (SELECT count(*) FROM crawl_results)`).Scan(&jobs, &results); err != nil {
+		t.Fatal(err)
+	}
+	if jobs != 1 || results != 1 {
+		t.Fatalf("rebuilding companies lost rows: jobs=%d crawl_results=%d", jobs, results)
+	}
+	if _, err := again.AddCompanies(ctx, []Seed{{Name: "Hugging Face", ATS: "workable", BoardSlug: "huggingface"}}); err != nil {
+		t.Fatalf("a workable company: %v", err)
+	}
+	var fk int
+	if err := again.write.QueryRowContext(ctx, `PRAGMA foreign_keys`).Scan(&fk); err != nil || fk != 1 {
+		t.Fatalf("foreign keys left off: %d %v", fk, err)
+	}
+}

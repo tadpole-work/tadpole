@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unicode"
 
-	"tadpole.work/tadpole/internal/discover"
 	"tadpole.work/tadpole/pkg/config"
 	"tadpole.work/tadpole/pkg/crawl"
+	"tadpole.work/tadpole/pkg/discover"
 	"tadpole.work/tadpole/pkg/store"
 )
 
@@ -30,7 +30,7 @@ func runDiscover(ctx context.Context, e *env, args []string) error {
 	}
 	found, err := discover.Discover(ctx, crawl.NewSources(cfg), positional[0])
 	if errors.Is(err, discover.ErrNotFound) {
-		return fmt.Errorf("%w; tadpole supports Greenhouse, Lever, Ashby and Workday boards", err)
+		return fmt.Errorf("%w; tadpole supports Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, Teamtailor, Recruitee and Personio boards", err)
 	}
 	if err != nil {
 		return err
@@ -54,12 +54,18 @@ func runDiscover(ctx context.Context, e *env, args []string) error {
 		return nil
 	}
 	fmt.Fprintf(e.stdout, "added %s: %s board %q with %d open postings (%s)\n", employer, found.ATS, found.BoardSlug, found.Jobs, id)
+	if found.Guessed {
+		fmt.Fprintf(e.stdout, "the careers page didn't link to a board, so this was matched by name: check it is the right employer\n")
+	}
 	fmt.Fprintf(e.stdout, "crawl it now with: tadpole crawl --company %s\n", found.BoardSlug)
 	return nil
 }
 
 func nameFromSlug(slug string) string {
 	tenant, _, _ := strings.Cut(slug, "/")
+	if strings.Contains(tenant, ".") {
+		tenant = discover.HostName(tenant)
+	}
 	words := strings.FieldsFunc(tenant, func(r rune) bool { return r == '-' || r == '_' || r == '.' })
 	for i, w := range words {
 		r := []rune(w)

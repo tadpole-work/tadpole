@@ -2,7 +2,7 @@
 
 **Find your next job on autopilot.** tadpole is an open-source job crawler your AI agent drives.
 
-Looking for a job is a second job. Job sites repost the same role under new titles and leave it up long after it closed, and every application means typing the same CV into a new form. tadpole does that part for you: it crawls employers' own job boards (Greenhouse, Lever, Ashby and Workday) into a SQLite database on your machine, your agent searches it and fills the forms, and nothing is sent until you approve it. Search from Claude Code, Claude Desktop, Cursor or Codex over MCP, from a local dashboard, or from the command line.
+Looking for a job is a second job. Job sites repost the same role under new titles and leave it up long after it closed, and every application means typing the same CV into a new form. tadpole does that part for you: it crawls employers' own job boards (Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, Teamtailor, Recruitee and Personio) into a SQLite database on your machine, your agent searches it and fills the forms, and nothing is sent until you approve it. Search from Claude Code, Claude Desktop, Cursor or Codex over MCP, from a local dashboard, or from the command line.
 
 It never crawls LinkedIn, Indeed or other aggregators. It reads only public applicant tracking system APIs, with per-host rate limits and conditional requests.
 
@@ -158,7 +158,7 @@ tadpole crawl                                   # first run adds the built-in em
 tadpole search rust --loc london                # full-text search, best match first
 tadpole search --seniority intern --country GB  # filters only, newest first
 tadpole search "data engineer" --since 7d --remote --json
-tadpole discover https://jobs.ashbyhq.com/acme  # add an employer from its careers URL or board slug
+tadpole add https://careers.acme.com            # add an employer from its careers page, board URL or slug
 tadpole crawl --company acme                    # crawl one employer now
 tadpole crawl --watch                           # keep crawling every 3 hours
 tadpole companies                               # what is tracked, and when it was last crawled

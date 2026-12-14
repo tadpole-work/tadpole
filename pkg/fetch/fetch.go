@@ -48,6 +48,15 @@ func (c *Client) Get(ctx context.Context, url, etag string) (Response, error) {
 	return c.do(req)
 }
 
+func (c *Client) GetPage(ctx context.Context, url string) (Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return Response{}, err
+	}
+	req.Header.Set("Accept", "text/html,application/xhtml+xml")
+	return c.do(req)
+}
+
 func (c *Client) PostJSON(ctx context.Context, url string, body []byte) (Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
@@ -59,7 +68,9 @@ func (c *Client) PostJSON(ctx context.Context, url string, body []byte) (Respons
 
 func (c *Client) do(req *http.Request) (Response, error) {
 	req.Header.Set("User-Agent", UserAgent)
-	req.Header.Set("Accept", "application/json")
+	if req.Header.Get("Accept") == "" {
+		req.Header.Set("Accept", "application/json")
+	}
 	for attempt := 1; ; attempt++ {
 		out, err := c.once(req)
 		if err != nil || !retryable(out.Status) || attempt == maxAttempts {

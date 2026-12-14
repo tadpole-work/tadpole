@@ -1,0 +1,152 @@
+{
+ "offset": 0,
+ "limit": 3,
+ "totalFound": 3,
+ "content": [
+  {
+   "id": "744000167019879",
+   "name": "Assistente Comercial II (exclusiva pra PCD)",
+   "uuid": "b3ac8111-5e25-4bc1-bf94-5569cd3ebb5d",
+   "jobAdId": "e94c4821-fcd8-4c39-8fc5-985c7ac81d31",
+   "defaultJobAd": true,
+   "refNumber": "REF33948Y",
+   "company": {
+    "identifier": "Experian",
+    "name": "Experian"
+   },
+   "releasedDate": "2026-12-14T18:54:34.832Z",
+   "location": {
+    "city": "São Paulo",
+    "country": "br",
+    "address": "Av. das Nações Unidas, 14.401",
+    "remote": false,
+    "hybrid": true,
+    "fullLocation": "São Paulo, , Brazil"
+   },
+   "industry": {
+    "id": "financial_services",
+    "label": "Financial Services"
+   },
+   "department": {
+    "id": "2618891",
+    "label": "Sales & Business Development"
+   },
+   "function": {
+    "id": "information_technology",
+    "label": "Information Technology"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "not_applicable",
+    "label": "Not Applicable"
+   },
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/Experian/postings/744000167019879",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000167018049",
+   "name": "Analista de Desenvolvimento Sênior - Generative AI Engineer",
+   "uuid": "475bc329-bbf7-43f2-ad62-2f1a8316f66f",
+   "jobAdId": "6c81bcc9-030a-4aa1-a641-7b029decca7c",
+   "defaultJobAd": true,
+   "refNumber": "REF33972B",
+   "company": {
+    "identifier": "Experian",
+    "name": "Experian"
+   },
+   "releasedDate": "2026-12-14T18:40:48.716Z",
+   "location": {
+    "city": "Blumenau",
+    "country": "br",
+    "address": "Rua Doutor Léo de Carvalho, 74",
+    "remote": false,
+    "hybrid": true,
+    "hybridDescription": "2x na semana ",
+    "fullLocation": "Blumenau, , Brazil"
+   },
+   "industry": {
+    "id": "financial_services",
+    "label": "Financial Services"
+   },
+   "department": {
+    "id": "13221468",
+    "label": "Technology"
+   },
+   "function": {
+    "id": "information_technology",
+    "label": "Information Technology"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "not_applicable",
+    "label": "Not Applicable"
+   },
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/Experian/postings/744000167018049",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000167016309",
+   "name": "Executivo Comercial III (Diversas localidades) ",
+   "uuid": "e5aa5895-e742-43c8-bdcc-2313dab71654",
+   "jobAdId": "f97ef6cc-0c36-4dc2-93a0-9f52db24a396",
+   "defaultJobAd": true,
+   "refNumber": "REF33873A",
+   "company": {
+    "identifier": "Experian",
+    "name": "Experian"
+   },
+   "releasedDate": "2026-12-14T18:26:58.618Z",
+   "location": {
+    "city": "São Paulo",
+    "country": "br",
+    "address": "Av. das Nações Unidas, 14.401",
+    "remote": false,
+    "hybrid": true,
+    "fullLocation": "São Paulo, , Brazil"
+   },
+   "industry": {
+    "id": "financial_services",
+    "label": "Financial Services"
+   },
+   "department": {
+    "id": "2618891",
+    "label": "Sales & Business Development"
+   },
+   "function": {
+    "id": "information_technology",
+    "label": "Information Technology"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "not_applicable",
+    "label": "Not Applicable"
+   },
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/Experian/postings/744000167016309",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  }
+ ]
+}

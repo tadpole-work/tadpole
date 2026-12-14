@@ -4,7 +4,11 @@ const (
 	KeyPrefix        = "tp_live_"
 	Version          = 1
 	MinClientVersion = "0.1.0"
+	SchemaHeader     = "X-Tadpole-Feed"
+	SchemaVersion    = "2"
 )
+
+var LegacyATS = []string{"greenhouse", "lever", "ashby", "workday"}
 
 type Header struct {
 	V         int    `json:"v"`

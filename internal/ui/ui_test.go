@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"tadpole.work/tadpole/internal/apply"
-	"tadpole.work/tadpole/internal/discover"
+	"tadpole.work/tadpole/pkg/discover"
 	"tadpole.work/tadpole/pkg/normalize"
 	"tadpole.work/tadpole/pkg/store"
 )

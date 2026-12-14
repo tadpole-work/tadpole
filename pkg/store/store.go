@@ -124,6 +124,12 @@ func (s *Store) migrate(ctx context.Context) error {
 	if version > len(names) {
 		return fmt.Errorf("%w (database %d, binary %d)", ErrSchemaTooNew, version, len(names))
 	}
+	if !s.pg && version < len(names) {
+		if _, err := s.write.ExecContext(ctx, `PRAGMA foreign_keys = OFF`); err != nil {
+			return err
+		}
+		defer func() { _, _ = s.write.ExecContext(context.Background(), `PRAGMA foreign_keys = ON`) }()
+	}
 	for i := version; i < len(names); i++ {
 		body, err := migrations.ReadFile(names[i])
 		if err != nil {
@@ -137,6 +143,9 @@ func (s *Store) migrate(ctx context.Context) error {
 				_, err := tx.ExecContext(ctx, `INSERT INTO schema_version (version) VALUES (?)`, i+1)
 				return err
 			}
+			if err := foreignKeyCheck(ctx, tx); err != nil {
+				return fmt.Errorf("%s: %w", names[i], err)
+			}
 			_, err := tx.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", i+1))
 			return err
 		}); err != nil {
@@ -144,6 +153,18 @@ func (s *Store) migrate(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+func foreignKeyCheck(ctx context.Context, tx *sql.Tx) error {
+	rows, err := tx.QueryContext(ctx, `PRAGMA foreign_key_check`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	if rows.Next() {
+		return errors.New("migration left rows that break a foreign key")
+	}
+	return rows.Err()
 }
 
 func (s *Store) migrationNames() ([]string, error) {

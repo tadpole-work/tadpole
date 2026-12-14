@@ -15,10 +15,10 @@ import (
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
-	"tadpole.work/tadpole/internal/discover"
 	tadpolemcp "tadpole.work/tadpole/internal/mcp"
 	"tadpole.work/tadpole/pkg/config"
 	"tadpole.work/tadpole/pkg/crawl"
+	"tadpole.work/tadpole/pkg/discover"
 	"tadpole.work/tadpole/pkg/store"
 )
 
