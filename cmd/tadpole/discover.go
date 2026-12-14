@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unicode"
 
-	"tadpole.work/tadpole/internal/discover"
 	"tadpole.work/tadpole/pkg/config"
 	"tadpole.work/tadpole/pkg/crawl"
+	"tadpole.work/tadpole/pkg/discover"
 	"tadpole.work/tadpole/pkg/store"
 )
 
