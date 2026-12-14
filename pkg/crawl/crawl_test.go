@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"path/filepath"
@@ -13,6 +14,7 @@ import (
 
 	"tadpole.work/tadpole/pkg/blob"
 	"tadpole.work/tadpole/pkg/breaker"
+	"tadpole.work/tadpole/pkg/fetch"
 	"tadpole.work/tadpole/pkg/metrics"
 	"tadpole.work/tadpole/pkg/ratelimit"
 	"tadpole.work/tadpole/pkg/source"
@@ -197,5 +199,35 @@ func TestBreakerStopsRequestsToAFailingHost(t *testing.T) {
 	}
 	if sum.Errors != 5 || down.calls.Load() != 3 {
 		t.Fatalf("errors=%d requests=%d, want 5 errors from only 3 requests", sum.Errors, down.calls.Load())
+	}
+}
+
+type challengedSource struct{ calls atomic.Int32 }
+
+func (c *challengedSource) Host() string { return "blocked.example" }
+func (c *challengedSource) Fetch(context.Context, string, string) (source.Result, error) {
+	c.calls.Add(1)
+	return source.Result{Status: source.StatusError}, fmt.Errorf("%w (blocked.example)", fetch.ErrChallenged)
+}
+
+func TestBotChallengePausesTheHostAfterOneRequest(t *testing.T) {
+	h := newHarness(t)
+	var extra []store.Seed
+	for _, slug := range []string{"b", "c", "d"} {
+		extra = append(extra, store.Seed{Name: slug, ATS: "greenhouse", BoardSlug: slug})
+	}
+	if _, err := h.crawler.Store.AddCompanies(context.Background(), extra); err != nil {
+		t.Fatal(err)
+	}
+	blocked := &challengedSource{}
+	h.crawler.Sources = source.Registry{"greenhouse": blocked}
+	h.crawler.Breaker = breaker.New(3, time.Minute)
+	h.crawler.Concurrency = 1
+	sum, err := h.crawler.Run(context.Background(), "manual", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.Errors != 4 || blocked.calls.Load() != 1 {
+		t.Fatalf("errors=%d requests=%d, want 4 errors from 1 request", sum.Errors, blocked.calls.Load())
 	}
 }

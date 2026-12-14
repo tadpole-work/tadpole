@@ -3,6 +3,7 @@ package fetch
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -11,9 +12,14 @@ import (
 )
 
 const (
-	UserAgent    = "tadpole-bot/0.1 (+https://tadpole.work/bot)"
-	maxBodyBytes = 64 << 20
+	UserAgent      = "tadpole-bot/0.1 (+https://tadpole.work/bot)"
+	maxBodyBytes   = 64 << 20
+	maxAttempts    = 4
+	defaultBackoff = 2 * time.Second
+	maxRetryWait   = 30 * time.Second
 )
+
+var ErrChallenged = errors.New("blocked by the site's bot protection")
 
 type Response struct {
 	Status     int
@@ -23,7 +29,8 @@ type Response struct {
 }
 
 type Client struct {
-	HTTP *http.Client
+	HTTP    *http.Client
+	Backoff time.Duration
 }
 
 func New() *Client {
@@ -53,6 +60,43 @@ func (c *Client) PostJSON(ctx context.Context, url string, body []byte) (Respons
 func (c *Client) do(req *http.Request) (Response, error) {
 	req.Header.Set("User-Agent", UserAgent)
 	req.Header.Set("Accept", "application/json")
+	for attempt := 1; ; attempt++ {
+		out, err := c.once(req)
+		if err != nil || !retryable(out.Status) || attempt == maxAttempts {
+			return out, err
+		}
+		wait := out.RetryAfter
+		if wait == 0 {
+			wait = c.backoff() << (attempt - 1)
+		}
+		if wait > maxRetryWait {
+			return out, nil
+		}
+		select {
+		case <-req.Context().Done():
+			return out, req.Context().Err()
+		case <-time.After(wait):
+		}
+		if req.GetBody != nil {
+			if req.Body, err = req.GetBody(); err != nil {
+				return out, err
+			}
+		}
+	}
+}
+
+func retryable(status int) bool {
+	return status == http.StatusTooManyRequests || status == http.StatusServiceUnavailable
+}
+
+func (c *Client) backoff() time.Duration {
+	if c.Backoff > 0 {
+		return c.Backoff
+	}
+	return defaultBackoff
+}
+
+func (c *Client) once(req *http.Request) (Response, error) {
 	res, err := c.HTTP.Do(req)
 	if err != nil {
 		return Response{}, err
@@ -60,6 +104,10 @@ func (c *Client) do(req *http.Request) (Response, error) {
 	defer res.Body.Close()
 
 	out := Response{Status: res.StatusCode, ETag: res.Header.Get("ETag"), RetryAfter: RetryAfter(res.Header.Get("Retry-After"), time.Now())}
+	if res.Header.Get("Cf-Mitigated") == "challenge" {
+		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
+		return out, fmt.Errorf("%w (%s)", ErrChallenged, req.URL.Host)
+	}
 	if res.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
 		return out, nil
