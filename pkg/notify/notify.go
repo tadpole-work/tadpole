@@ -3,6 +3,7 @@ package notify
 import (
 	"context"
 	"log/slog"
+	"tadpole.work/tadpole/pkg/store"
 	"time"
 )
 
@@ -35,6 +36,10 @@ type Item struct {
 	ClosesAt  *time.Time
 	Score     float64
 	Reasons   []string
+	Seniority string
+	WorkMode  string
+	Salary    *store.Salary
+	FirstSeen time.Time
 }
 
 type Digest struct {
