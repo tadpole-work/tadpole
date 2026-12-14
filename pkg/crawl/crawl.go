@@ -14,6 +14,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"tadpole.work/tadpole/pkg/blob"
 	"tadpole.work/tadpole/pkg/breaker"
+	"tadpole.work/tadpole/pkg/fetch"
 	"tadpole.work/tadpole/pkg/metrics"
 	"tadpole.work/tadpole/pkg/normalize"
 	"tadpole.work/tadpole/pkg/ratelimit"
@@ -129,7 +130,7 @@ func (c *Crawler) crawlOne(ctx context.Context, runID string, co store.Claimed, 
 	if err != nil {
 		out.Status = string(source.StatusError)
 		out.Error = err.Error()
-		if !errors.Is(err, source.ErrUnsupported) && !errors.Is(err, ErrHostPaused) {
+		if !errors.Is(err, source.ErrUnsupported) && !errors.Is(err, ErrHostPaused) && !errors.Is(err, fetch.ErrChallenged) {
 			c.Log.Warn("crawl failed", "company", co.ID, "ats", co.ATS, "err", err)
 		}
 	}
@@ -178,9 +179,17 @@ func (c *Crawler) fetch(ctx context.Context, co store.Claimed) (source.Result, e
 		return source.Result{Status: source.StatusError}, err
 	}
 	res, err := src.Fetch(ctx, co.BoardSlug, co.ETag)
+	if errors.Is(err, fetch.ErrChallenged) {
+		if c.Breaker != nil && c.Breaker.Block(host, blockedPause) {
+			c.Log.Warn("host blocks automated access; pausing it", "host", host, "for", blockedPause, "err", err)
+		}
+		return res, err
+	}
 	c.recordHostHealth(ctx, host, res, err)
 	return res, err
 }
+
+const blockedPause = 12 * time.Hour
 
 var ErrHostPaused = errors.New("host paused after repeated failures")
 

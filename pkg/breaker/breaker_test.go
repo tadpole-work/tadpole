@@ -54,3 +54,18 @@ func TestRetryAfterPausesImmediatelyButIsCapped(t *testing.T) {
 		t.Fatalf("Retry-After was not capped: %v", until)
 	}
 }
+
+func TestBlockReportsOnlyTheFirstBlock(t *testing.T) {
+	b := New(3, time.Minute)
+	now := time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC)
+	b.now = func() time.Time { return now }
+	if !b.Block("wd3.myworkdayjobs.com", 12*time.Hour) {
+		t.Fatal("the first block should report a new block")
+	}
+	if b.Block("wd3.myworkdayjobs.com", 12*time.Hour) {
+		t.Fatal("blocking an open host again should not report a new block")
+	}
+	if until, open := b.OpenUntil("wd3.myworkdayjobs.com"); !open || !until.Equal(now.Add(12*time.Hour)) {
+		t.Fatalf("open %v until %v", open, until)
+	}
+}

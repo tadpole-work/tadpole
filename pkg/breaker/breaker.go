@@ -59,6 +59,20 @@ func (b *Breaker) Failed(host string, retryAfter time.Duration) {
 	}
 }
 
+func (b *Breaker) Block(host string, d time.Duration) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	s := b.hosts[host]
+	if s == nil {
+		s = &hostState{}
+		b.hosts[host] = s
+	}
+	now := b.now()
+	wasOpen := now.Before(s.openUntil)
+	s.openUntil = later(s.openUntil, now.Add(d))
+	return !wasOpen
+}
+
 func later(a, b time.Time) time.Time {
 	if a.After(b) {
 		return a
