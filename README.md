@@ -1,10 +1,60 @@
 # tadpole
 
-An open-source job crawler your AI agent can drive. tadpole crawls employers' own job boards (Greenhouse, Lever, Ashby and Workday) into a SQLite database on your machine. Search them from Claude over MCP, from a local dashboard, or from the command line.
+**Find your next job on autopilot.** tadpole is an open-source job crawler your AI agent drives.
+
+Looking for a job is a second job. Job sites repost the same role under new titles and leave it up long after it closed, and every application means typing the same CV into a new form. tadpole does that part for you: it crawls employers' own job boards (Greenhouse, Lever, Ashby and Workday) into a SQLite database on your machine, your agent searches it and fills the forms, and nothing is sent until you approve it. Search from Claude Code, Claude Desktop, Cursor or Codex over MCP, from a local dashboard, or from the command line.
 
 It never crawls LinkedIn, Indeed or other aggregators. It reads only public applicant tracking system APIs, with per-host rate limits and conditional requests.
 
-## Install
+## Demo
+
+One command connects tadpole to your agent and loads the built-in employer list:
+
+```sh
+tadpole init
+# ✓ crawled 73 employers
+# ✓ registered the tadpole MCP server with Claude Code
+```
+
+Then talk to your agent in plain language:
+
+```
+You    find London backend roles posted this week that fit my CV, under £120k
+
+Agent  search_jobs(loc: "london", seniority: "senior", since: "7d") → 11 results
+       Reading the three closest matches…
+
+       Here are the strongest fits:
+       1. Senior Backend Engineer, Ads Platform · Spotify · London · Lever
+       2. Platform Engineer · Monzo · London · Greenhouse
+       3. Backend Engineer, Payments · Wise · London · Ashby
+
+You    apply to the Spotify one
+
+Agent  prepare_application(job: "spotify-ads-platform")
+       Filled 6 fields from your CV. Two need your eyes:
+       · "A system you're proud of" → drafted from your CV
+       · Salary expectations → £95,000 base (from your profile)
+       queue_application(...) → waiting for your approval in the dashboard
+```
+
+Nothing goes out until you open the dashboard, read each answer, and press send. The application is then submitted in a visible Chrome window on your machine.
+
+## What you can ask
+
+| Ask your agent | What it calls |
+| --- | --- |
+| "Backend roles in London posted this week, over £80k" | `search_jobs` |
+| "Read the Monzo posting and tell me if it fits my CV" | `get_job` |
+| "Here's my CV, build my application profile" | `set_profile` |
+| "Prepare an application for that role" | `prepare_application`, `queue_application` |
+| "Track Stripe's careers page too" | `add_company`, `crawl` |
+| "Where have I applied, and what happened?" | `list_applications` |
+| "I got an interview at Cloudflare" | `mark_status` |
+
+## Getting started
+
+### 1. Install
 
 Needs Go 1.27.
 
@@ -12,14 +62,40 @@ Needs Go 1.27.
 go install tadpole.work/tadpole/cmd/tadpole@latest
 ```
 
-## Connect your agent
+### 2. Connect your agent
 
 ```sh
 tadpole init                          # Claude Code (default)
 tadpole init --client claude-desktop  # or cursor, codex
 ```
 
-`init` creates `~/.tadpole`, loads the built-in employer list and registers `tadpole mcp` with the client, backing up any config file it edits. Then ask your agent something like "find London backend roles posted this week that fit my CV".
+`init` creates `~/.tadpole`, loads the built-in employer list and registers `tadpole mcp` with the client, backing up any config file it edits.
+
+To add it by hand instead, point your client at `tadpole mcp`. Use the full path from `which tadpole` if the client doesn't share your shell's `PATH`.
+
+Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS) and Cursor (`~/.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "tadpole": { "command": "tadpole", "args": ["mcp"] }
+  }
+}
+```
+
+Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tadpole]
+command = "tadpole"
+args = ["mcp"]
+```
+
+### 3. Try it
+
+Restart the client and ask: "find London backend roles posted this week that fit my CV". To apply, give the agent your CV first so it can build your profile.
+
+## Tools
 
 | Tool                          | What it does                                                         |
 | ----------------------------- | -------------------------------------------------------------------- |
@@ -28,7 +104,6 @@ tadpole init --client claude-desktop  # or cursor, codex
 | `list_companies`, `add_company` | See the tracked employers, or add one from a careers URL           |
 | `crawl`, `crawl_status`       | Crawl in the background and follow progress                          |
 | `get_profile`, `set_profile`  | Your application profile, which the agent builds from your CV        |
-
 | `prepare_application`, `queue_application` | Read an employer's form, fill it from your profile, and queue the agent's answers for your approval |
 | `get_application`, `list_applications`, `mark_status`, `discard_application` | Track applications and what happened next |
 
@@ -128,17 +203,19 @@ Measured on an Apple Silicon MacBook with `tadpole bench`, which you can rerun y
 
 With the real per-host limit of 2 requests per second, the limiter rather than the engine sets the pace, which is the point.
 
-## Run your own feed
+## Troubleshooting
 
-The feed server is the same binary. `deploy/` has a compose file that runs `tadpole serve`, continuous SQLite backups with Litestream, and a CPU embedding server for semantic search:
+**The agent doesn't list the tadpole tools.** Restart the client after `tadpole init`. If it still can't start the server, replace `"tadpole"` in its config with the full path from `which tadpole`, then run `tadpole doctor`.
 
-```sh
-cp deploy/.env.example deploy/.env    # fill in the secrets
-docker compose -f deploy/compose.yaml up -d
-deploy/restore-drill.sh               # restore the latest backup into a scratch file and check it
-```
+**`no profile yet: build one from the user's CV and save it with set_profile first`** Give the agent your CV and ask it to build your profile, or save one with `tadpole profile set profile.json`.
 
-With `TADPOLE_SERVER_SECRET` set, `tadpole serve` also serves the feed (`/v1/feed`, `/v1/snapshot`, `/v1/embed`), Stripe one-time checkout and webhooks, and license recovery by email. It writes a snapshot every hour, embeds new and changed jobs every minute, and exposes `feed_freshness_ratio` and `crawl_last_finished_age_seconds` on `/metrics` for alerting.
+**`unknown location "…"; try a major city, or filter by countries`** Use a major city, or filter by country code instead (`--country GB`).
+
+**`host blocks automated access; pausing it`** in the crawl log. Many Workday boards answer automated requests with a bot challenge. tadpole pauses that host for 12 hours and never tries to get around the challenge; other employers keep crawling.
+
+**`license keys start with tp_live_`** Paste the whole key from your purchase email into `tadpole sync --key`.
+
+**`… (the feed allows one sync every 15 minutes per machine)`** Wait and sync again; between syncs, search uses your local copy.
 
 ## Develop
 
@@ -148,9 +225,7 @@ make lint      # go vet, gofmt, the no-comments check, biome
 make test      # go test -race ./...
 ```
 
-Code has no comments: `make lint` rejects them in Go, SQL, TypeScript and CSS. Commits follow Conventional Commits, one per complete change.
-
-The site at `web/` is a Next.js static export: `cd web && pnpm install && pnpm dev`.
+Code has no comments: `make lint` rejects them in Go, SQL, TypeScript and CSS. Commits follow Conventional Commits, one per complete change. See [CONTRIBUTING.md](CONTRIBUTING.md); contributors sign the [CLA](CLA.md).
 
 ## License
 
