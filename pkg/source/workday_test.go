@@ -131,7 +131,7 @@ func TestWorkday(t *testing.T) {
 func TestWorkdayWantDetail(t *testing.T) {
 	var details atomic.Int32
 	srv := workdayServer(t, &details)
-	wd := Workday{Client: fetch.New(), BaseURL: srv.URL, WantDetail: func(string) bool { return false }}
+	wd := Workday{Client: fetch.New(), BaseURL: srv.URL, WantDetail: func(string, string) bool { return false }}
 	res, err := wd.Fetch(context.Background(), "blackrock/wd1/BlackRock_Professional", "")
 	if err != nil {
 		t.Fatal(err)

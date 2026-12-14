@@ -39,6 +39,7 @@ type Crawler struct {
 	Log         *slog.Logger
 	Metrics     *metrics.Metrics
 	Progress    func(Progress)
+	WantDetail  func(title, location string) bool
 }
 
 type Progress struct {
