@@ -36,6 +36,19 @@ var subdomain = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 func validSubdomain(s string) bool { return subdomain.MatchString(s) }
 
+func validHostname(s string) bool {
+	labels := strings.Split(s, ".")
+	if len(labels) < 2 || len(s) > 253 {
+		return false
+	}
+	for _, l := range labels {
+		if !subdomain.MatchString(l) {
+			return false
+		}
+	}
+	return true
+}
+
 func (p Personio) Host() string { return "jobs.personio.de" }
 
 func (p Personio) BoardHost(slug string) string { return slug + ".jobs.personio.de" }

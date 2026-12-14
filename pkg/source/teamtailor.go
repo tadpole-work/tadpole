@@ -33,20 +33,25 @@ type teamtailorFeed struct {
 
 func (t Teamtailor) Host() string { return "teamtailor.com" }
 
-func (t Teamtailor) BoardHost(slug string) string { return slug + ".teamtailor.com" }
+func (t Teamtailor) BoardHost(slug string) string {
+	if strings.Contains(slug, ".") {
+		return slug
+	}
+	return slug + ".teamtailor.com"
+}
 
 func (t Teamtailor) origin(slug string) string {
 	if t.BaseURL != "" {
 		return t.BaseURL + "/" + slug
 	}
-	return "https://" + slug + ".teamtailor.com"
+	return "https://" + t.BoardHost(slug)
 }
 
 var teamtailorRemote = map[string]string{"fully": "remote", "hybrid": "hybrid", "none": "onsite"}
 
 func (t Teamtailor) Fetch(ctx context.Context, slug, etag string) (Result, error) {
-	if !validSubdomain(slug) {
-		return Result{Status: StatusError}, fmt.Errorf("teamtailor slug %q is not a subdomain", slug)
+	if !validSubdomain(slug) && !validHostname(slug) {
+		return Result{Status: StatusError}, fmt.Errorf("teamtailor board %q is neither a subdomain nor a careers hostname", slug)
 	}
 	return get(ctx, t.Client, t.origin(slug)+"/jobs.rss", etag, func(b []byte) ([]RawJob, error) {
 		var feed teamtailorFeed

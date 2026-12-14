@@ -43,7 +43,7 @@ func sources(c config.Crawl, limiter *ratelimit.HostLimiter) source.Registry {
 		}
 		return limiter.Wait(ctx, host)
 	}
-	return source.NewRegistry(fetch.New(), workdayWait, isEarlyCareers)
+	return source.NewRegistry(fetch.NewPublic(), workdayWait, isEarlyCareers)
 }
 
 func isEarlyCareers(title string) bool {

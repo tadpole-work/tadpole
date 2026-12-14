@@ -158,7 +158,7 @@ tadpole crawl                                   # first run adds the built-in em
 tadpole search rust --loc london                # full-text search, best match first
 tadpole search --seniority intern --country GB  # filters only, newest first
 tadpole search "data engineer" --since 7d --remote --json
-tadpole discover https://jobs.ashbyhq.com/acme  # add an employer from its careers URL or board slug
+tadpole add https://careers.acme.com            # add an employer from its careers page, board URL or slug
 tadpole crawl --company acme                    # crawl one employer now
 tadpole crawl --watch                           # keep crawling every 3 hours
 tadpole companies                               # what is tracked, and when it was last crawled
