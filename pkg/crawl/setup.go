@@ -25,28 +25,34 @@ const (
 
 func New(st *store.Store, c config.Crawl, log *slog.Logger) *Crawler {
 	limiter := ratelimit.New(c.HostRPS, hostBurst)
-	return &Crawler{
-		Store: st, Sources: sources(c, limiter), Limiter: limiter, Breaker: breaker.New(breakerThreshold, breakerCooldown),
+	cr := &Crawler{
+		Store: st, Limiter: limiter, Breaker: breaker.New(breakerThreshold, breakerCooldown),
 		Concurrency: c.Concurrency, Interval: c.Interval, Owner: leaseOwner(), Log: log, Metrics: metrics.New(),
 	}
+	cr.Sources = sources(c, limiter, cr.wantDetail)
+	return cr
+}
+
+func (c *Crawler) wantDetail(title, location string) bool {
+	return isEarlyCareers(title, location) || (c.WantDetail != nil && c.WantDetail(title, location))
 }
 
 func NewSources(c config.Crawl) source.Registry {
-	return sources(c, ratelimit.New(c.HostRPS, hostBurst))
+	return sources(c, ratelimit.New(c.HostRPS, hostBurst), isEarlyCareers)
 }
 
-func sources(c config.Crawl, limiter *ratelimit.HostLimiter) source.Registry {
+func sources(c config.Crawl, limiter *ratelimit.HostLimiter, wantDetail func(title, location string) bool) source.Registry {
 	workdayBudget := ratelimit.New(c.WorkdayRPS, 1)
 	workdayWait := func(ctx context.Context, host string) error {
-		if err := workdayBudget.Wait(ctx, ratelimit.Cluster(host)); err != nil {
+		if err := workdayBudget.Wait(ctx, "myworkdayjobs.com"); err != nil {
 			return err
 		}
 		return limiter.Wait(ctx, host)
 	}
-	return source.NewRegistry(fetch.NewPublic(), workdayWait, isEarlyCareers)
+	return source.NewRegistry(fetch.NewPublic(), workdayWait, wantDetail)
 }
 
-func isEarlyCareers(title string) bool {
+func isEarlyCareers(title, _ string) bool {
 	return normalize.Classify(title, "").Type != "not_early_careers"
 }
 

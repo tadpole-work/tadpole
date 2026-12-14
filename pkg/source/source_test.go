@@ -134,7 +134,7 @@ func TestSmartRecruiters(t *testing.T) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	src := SmartRecruiters{Client: fetch.New(), BaseURL: srv.URL, WantDetail: func(title string) bool { return !strings.Contains(title, "Executivo") }}
+	src := SmartRecruiters{Client: fetch.New(), BaseURL: srv.URL, WantDetail: func(title, _ string) bool { return !strings.Contains(title, "Executivo") }}
 	res, err := src.Fetch(context.Background(), "Experian", "")
 	if err != nil || res.Status != StatusOK || len(res.Jobs) != 3 {
 		t.Fatalf("fetch: status=%s jobs=%d err=%v", res.Status, len(res.Jobs), err)

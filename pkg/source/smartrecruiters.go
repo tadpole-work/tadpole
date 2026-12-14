@@ -15,7 +15,7 @@ import (
 type SmartRecruiters struct {
 	Client     *fetch.Client
 	BaseURL    string
-	WantDetail func(title string) bool
+	WantDetail func(title, location string) bool
 }
 
 const (
@@ -109,7 +109,7 @@ func (s SmartRecruiters) Fetch(ctx context.Context, slug, _ string) (Result, err
 			ApplyURL:      "https://jobs.smartrecruiters.com/" + url.PathEscape(slug) + "/" + url.PathEscape(p.ID),
 			PostedAt:      parseTime(p.ReleasedDate),
 		}
-		if !smartRecruitersSenior[p.ExperienceLevel.ID] && !workdaySenior.MatchString(p.Name) && (s.WantDetail == nil || s.WantDetail(p.Name)) {
+		if !smartRecruitersSenior[p.ExperienceLevel.ID] && !workdaySenior.MatchString(p.Name) && (s.WantDetail == nil || s.WantDetail(p.Name, p.Location.FullLocation)) {
 			res, err := s.Client.Get(ctx, api+"/"+url.PathEscape(p.ID), "")
 			if err != nil {
 				return Result{Status: StatusError}, err
