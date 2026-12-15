@@ -48,6 +48,28 @@ func TestEligibility(t *testing.T) {
 	}
 }
 
+func TestStudentPathRejectsSeniorRoles(t *testing.T) {
+	p := Profile{Path: PathStudent, YearGroup: "first"}
+	tests := []struct {
+		name      string
+		seniority string
+		want      bool
+	}{
+		{"senior", "senior", false},
+		{"lead", "lead", false},
+		{"executive", "executive", false},
+		{"unspecified", "unspecified", true},
+		{"intern", "intern", true},
+	}
+	for _, tc := range tests {
+		j := summary("1", "c", "Engineer", "internship", nil, "unknown")
+		j.Seniority = tc.seniority
+		if got := Eligible(p, j); got != tc.want {
+			t.Errorf("%s: eligible = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
 func TestRankUsesKeywordsDeadlinesAndFeedback(t *testing.T) {
 	soon := now.Add(3 * 24 * time.Hour)
 	jobs := []store.JobSummary{

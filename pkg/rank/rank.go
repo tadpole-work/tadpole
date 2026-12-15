@@ -68,6 +68,8 @@ const (
 	freshWindow       = 48 * time.Hour
 )
 
+var seniorLevels = []string{"senior", "lead", "executive"}
+
 type Default struct{}
 
 func (Default) Rank(p Profile, history []Feedback, jobs []store.JobSummary, now time.Time) []Scored {
@@ -113,6 +115,9 @@ func Eligible(p Profile, j store.JobSummary) bool {
 		return len(p.Levels) == 0 || slices.Contains(p.Levels, j.Seniority)
 	}
 	if j.RoleType == "" || j.RoleType == careers.RoleNotEarly {
+		return false
+	}
+	if slices.Contains(seniorLevels, j.Seniority) {
 		return false
 	}
 	if p.YearGroup != "" && len(j.YearEligibility) > 0 && !slices.Contains(j.YearEligibility, p.YearGroup) {
