@@ -8,7 +8,7 @@ import (
 	"tadpole.work/tadpole/pkg/normalize"
 )
 
-const Version = "1"
+const Version = "2"
 
 const (
 	RoleSpringWeek  = "spring_week"
@@ -16,6 +16,7 @@ const (
 	RoleInternship  = "internship"
 	RolePlacement   = "placement"
 	RoleGradScheme  = "grad_scheme"
+	RoleApprentice  = "apprenticeship"
 	RoleOther       = "other"
 	RoleNotEarly    = "none"
 	YearFirst       = "first"
@@ -28,7 +29,7 @@ const (
 	SponsorUnknown  = "unknown"
 )
 
-var RoleTypes = []string{RoleSpringWeek, RoleInsight, RoleInternship, RolePlacement, RoleGradScheme, RoleOther, RoleNotEarly}
+var RoleTypes = []string{RoleSpringWeek, RoleInsight, RoleInternship, RolePlacement, RoleGradScheme, RoleApprentice, RoleOther, RoleNotEarly}
 
 var YearGroups = []string{YearFirst, YearSecond, YearPenultimate, YearFinal, YearGraduate}
 
@@ -69,7 +70,7 @@ var roleByOpportunity = map[string]string{
 	"coop":                 RoleInternship,
 	"placement":            RolePlacement,
 	"graduate_scheme":      RoleGradScheme,
-	"apprenticeship":       RoleOther,
+	"apprenticeship":       RoleApprentice,
 	"other_early_careers":  RoleOther,
 	"not_early_careers":    RoleNotEarly,
 }

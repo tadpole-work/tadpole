@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"tadpole.work/tadpole/pkg/careers"
 	"tadpole.work/tadpole/pkg/notify"
@@ -18,20 +19,21 @@ const (
 )
 
 type Profile struct {
-	Path             string   `json:"path,omitempty"`
-	YearGroup        string   `json:"yearGroup,omitempty"`
-	RoleTypes        []string `json:"roleTypes,omitempty"`
-	Keywords         []string `json:"keywords,omitempty"`
-	Locations        []string `json:"locations,omitempty"`
-	NeedsSponsorship bool     `json:"needsSponsorship,omitempty"`
-	Functions        []string `json:"functions,omitempty"`
-	Levels           []string `json:"levels,omitempty"`
-	Countries        []string `json:"countries,omitempty"`
-	Remote           bool     `json:"remote,omitempty"`
-	RemoteRegions    []string `json:"remoteRegions,omitempty"`
-	MinSalaryMinor   int64    `json:"minSalaryMinor,omitempty"`
-	SalaryCurrency   string   `json:"salaryCurrency,omitempty"`
-	BlockedCompanies []string `json:"blockedCompanies,omitempty"`
+	Path             string             `json:"path,omitempty"`
+	YearGroup        string             `json:"yearGroup,omitempty"`
+	RoleTypes        []string           `json:"roleTypes,omitempty"`
+	Keywords         []string           `json:"keywords,omitempty"`
+	Locations        []string           `json:"locations,omitempty"`
+	NeedsSponsorship bool               `json:"needsSponsorship,omitempty"`
+	Functions        []string           `json:"functions,omitempty"`
+	Levels           []string           `json:"levels,omitempty"`
+	Countries        []string           `json:"countries,omitempty"`
+	Remote           bool               `json:"remote,omitempty"`
+	RemoteRegions    []string           `json:"remoteRegions,omitempty"`
+	MinSalaryMinor   int64              `json:"minSalaryMinor,omitempty"`
+	SalaryCurrency   string             `json:"salaryCurrency,omitempty"`
+	BlockedCompanies []string           `json:"blockedCompanies,omitempty"`
+	InterestMatch    map[string]float64 `json:"-"`
 }
 
 type Feedback struct {
@@ -58,14 +60,17 @@ const (
 	preferredRole     = 1.5
 	locationMatch     = 1.0
 	closingSoonBoost  = 1.0
-	freshBoost        = 0.5
+	freshBoost        = 2.0
+	interestWeight    = 3.0
+	strongInterest    = 0.8
 	dislikedCompany   = -0.75
 	dislikedTitle     = -2.0
 	likedCompany      = 0.5
 	likedTitle        = 1.0
 	similarTitleRatio = 0.5
 	closingSoonWindow = 7 * 24 * time.Hour
-	freshWindow       = 48 * time.Hour
+	newWindow         = 48 * time.Hour
+	freshHorizon      = 14 * 24 * time.Hour
 )
 
 var seniorLevels = []string{"senior", "lead", "executive"}
@@ -88,6 +93,9 @@ func (Default) Rank(p Profile, history []Feedback, jobs []store.JobSummary, now 
 	}
 	slices.SortStableFunc(out, func(a, b Scored) int {
 		if c := cmp.Compare(b.Score, a.Score); c != 0 {
+			return c
+		}
+		if c := b.Job.OpenedAt().Compare(a.Job.OpenedAt()); c != 0 {
 			return c
 		}
 		if c := compareDeadlines(a.Job.ClosesAt, b.Job.ClosesAt); c != 0 {
@@ -167,11 +175,16 @@ func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Sco
 		k = strings.ToLower(strings.TrimSpace(k))
 		switch {
 		case k == "":
-		case strings.Contains(title, k):
+		case containsWord(title, k):
 			add(keywordInTitle, "title mentions "+k)
-		case strings.Contains(snippet, k):
+		case containsWord(snippet, k):
 			add(keywordInSnippet, "mentions "+k)
 		}
+	}
+	if m := p.InterestMatch[j.ID]; m >= strongInterest {
+		add(interestWeight*m, "matches your interests")
+	} else {
+		s.Score += interestWeight * m
 	}
 	if len(p.RoleTypes) > 0 && p.RoleTypes[0] == j.RoleType {
 		add(preferredRole, "your top role type")
@@ -182,8 +195,12 @@ func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Sco
 	if j.ClosesAt != nil && j.ClosesAt.After(now) && j.ClosesAt.Sub(now) <= closingSoonWindow {
 		add(closingSoonBoost, "closes soon")
 	}
-	if now.Sub(j.FirstSeenAt) <= freshWindow {
-		add(freshBoost, "new")
+	if age := max(now.Sub(j.OpenedAt()), 0); age < freshHorizon {
+		reason := "recent"
+		if age <= newWindow {
+			reason = "new"
+		}
+		add(freshBoost*(1-float64(age)/float64(freshHorizon)), reason)
 	}
 	applyFeedback(history, j, add)
 	return s
@@ -269,4 +286,29 @@ func compareDeadlines(a, b *time.Time) int {
 	default:
 		return a.Compare(*b)
 	}
+}
+
+func containsWord(text, word string) bool {
+	for i := 0; ; {
+		at := strings.Index(text[i:], word)
+		if at < 0 {
+			return false
+		}
+		start, end := i+at, i+at+len(word)
+		if !wordRune(text[:start], true) && !wordRune(text[end:], false) {
+			return true
+		}
+		i = start + 1
+	}
+}
+
+func wordRune(s string, last bool) bool {
+	if s == "" {
+		return false
+	}
+	r, _ := utf8.DecodeRuneInString(s)
+	if last {
+		r, _ = utf8.DecodeLastRuneInString(s)
+	}
+	return unicode.IsLetter(r) || unicode.IsDigit(r)
 }
