@@ -1,4 +1,5 @@
 name,ats_type,board_slug,careers_url,sectors,domain
+Addepar,greenhouse,addepar1,,tech;fintech,addepar.com
 Airbnb,greenhouse,airbnb,,tech,airbnb.com
 Airbyte,ashby,airbyte,,tech;data,airbyte.com
 Airtable,greenhouse,airtable,,tech,airtable.com
@@ -8,6 +9,7 @@ Anthropic,greenhouse,anthropic,,tech;ai,anthropic.com
 Asana,greenhouse,asana,,tech,asana.com
 Astronomer,ashby,astronomer,,tech;data,astronomer.io
 Attio,ashby,attio,,tech,attio.com
+Axon,greenhouse,axon,,tech,axon.com
 Beamery,ashby,beamery,,tech,beamery.com
 Brex,greenhouse,brex,,tech;fintech,brex.com
 Celonis,greenhouse,celonis,,tech;data,celonis.com
@@ -41,6 +43,7 @@ Freetrade,ashby,freetrade,,tech;fintech,freetrade.io
 GitLab,greenhouse,gitlab,,tech,gitlab.com
 GoCardless,greenhouse,gocardless,,tech;fintech,gocardless.com
 Grafana Labs,greenhouse,grafanalabs,,tech,grafana.com
+Graham Capital Management,greenhouse,grahamcapitalmanagement,,quant;finance,grahamcapital.com
 Graphcore,greenhouse,graphcore,,tech;ai,graphcore.ai
 GSA Capital,greenhouse,gsacapital,,quant,gsacapital.com
 Gusto,greenhouse,gusto,,tech;fintech,gusto.com
@@ -124,6 +127,7 @@ Waymo,greenhouse,waymo,,tech;ai,waymo.com
 Wayve,ashby,wayve,,tech;ai,wayve.ai
 Weaviate,ashby,weaviate,,tech;ai,weaviate.io
 Winton,greenhouse,winton,,quant,winton.com
+Woven by Toyota,lever,woven-by-toyota,,tech;automotive,woven.toyota
 Writer,ashby,writer,,tech;ai,writer.com
 XTX Markets,greenhouse,xtxmarketstechnologies,,quant,xtxmarkets.com
 YugabyteDB,greenhouse,yugabyte,,tech;data,yugabyte.com
@@ -140,6 +144,7 @@ Blackstone,workday,blackstone/wd1/Blackstone_Campus_Careers,https://blackstone.w
 Bloomberg,workday,bloomberg/wd1/Bloombergindustrygroup_External_Career_Site,https://bloomberg.wd1.myworkdayjobs.com/Bloombergindustrygroup_External_Career_Site,tech;finance,bloomberg.com
 Cadence,workday,cadence/wd1/University_Talent,https://cadence.wd1.myworkdayjobs.com/University_Talent,tech;semiconductor,cadence.com
 Citi,workday,citi/wd5/2,https://citi.wd5.myworkdayjobs.com/2,finance;ib,citi.com
+CrowdStrike,workday,crowdstrike/wd5/crowdstrikecareers,https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers,tech;security,crowdstrike.com
 Deutsche Bank,workday,db/wd3/DBWebsite,https://db.wd3.myworkdayjobs.com/DBWebsite,finance;ib,db.com
 Expedia,workday,expedia/wd108/search,https://expedia.wd108.myworkdayjobs.com/search,tech,expedia.com
 Intel,workday,intel/wd1/External,https://intel.wd1.myworkdayjobs.com/External,tech,intel.com
