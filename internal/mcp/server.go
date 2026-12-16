@@ -87,7 +87,7 @@ type SearchJobsInput struct {
 	Countries        []string `json:"countries,omitempty" jsonschema:"ISO country codes, e.g. [GB, US]"`
 	RemoteOnly       bool     `json:"remoteOnly,omitempty"`
 	Types            []string `json:"types,omitempty" jsonschema:"opportunity types: summer_internship, placement, spring_week, off_cycle_internship, coop, graduate_scheme, apprenticeship, other_early_careers, not_early_careers"`
-	RoleTypes        []string `json:"roleTypes,omitempty" jsonschema:"early-careers role types: spring_week, insight, internship, placement, grad_scheme, other or none"`
+	RoleTypes        []string `json:"roleTypes,omitempty" jsonschema:"early-careers role types: spring_week, insight, internship, placement, grad_scheme, apprenticeship, other or none"`
 	YearGroups       []string `json:"yearGroups,omitempty" jsonschema:"student year groups the role is open to: first, second, penultimate, final or graduate. Roles that state no year are included"`
 	Sponsorship      []string `json:"sponsorship,omitempty" jsonschema:"visa sponsorship stated in the posting: yes, no or unknown"`
 	Seniority        []string `json:"seniority,omitempty" jsonschema:"intern, entry, mid, senior, lead, executive or unspecified"`

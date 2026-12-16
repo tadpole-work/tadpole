@@ -1,6 +1,7 @@
 package rank
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -160,5 +161,59 @@ func TestGeneralEligibility(t *testing.T) {
 	student := Profile{Path: PathStudent, Countries: []string{"GB"}}
 	if Eligible(student, base()) {
 		t.Error("the student path still needs an early-careers role")
+	}
+}
+
+func TestNewerRolesRankFirst(t *testing.T) {
+	posted := func(id string, age time.Duration) store.JobSummary {
+		j := summary(id, "c"+id, "Software Engineering Intern", "internship", nil, "unknown")
+		at := now.Add(-age)
+		j.PostedAt = &at
+		return j
+	}
+	jobs := []store.JobSummary{posted("a", 20*24*time.Hour), posted("b", time.Hour), posted("c", 5*24*time.Hour), posted("d", 30*24*time.Hour)}
+	got := ids(Default{}.Rank(Profile{}, nil, jobs, now))
+	if want := []string{"b", "c", "a", "d"}; !slices.Equal(got, want) {
+		t.Fatalf("order = %v, want %v", got, want)
+	}
+}
+
+func TestOpenedAtPrefersEarlierPostedDate(t *testing.T) {
+	seen := now.Add(-time.Hour)
+	posted := now.Add(-15 * 24 * time.Hour)
+	if got := (store.JobSummary{FirstSeenAt: seen, PostedAt: &posted}).OpenedAt(); !got.Equal(posted) {
+		t.Fatalf("OpenedAt = %v, want posted date %v", got, posted)
+	}
+	later := now
+	if got := (store.JobSummary{FirstSeenAt: seen, PostedAt: &later}).OpenedAt(); !got.Equal(seen) {
+		t.Fatalf("OpenedAt = %v, want first seen %v", got, seen)
+	}
+}
+
+func TestKeywordsMatchWholeWords(t *testing.T) {
+	for _, c := range []struct {
+		text, word string
+		want       bool
+	}{
+		{"senior javascript engineer", "java", false},
+		{"html developer", "ml", false},
+		{"ml engineer", "ml", true},
+		{"c++ developer", "c++", true},
+		{"python, java and go", "java", true},
+	} {
+		if got := containsWord(c.text, c.word); got != c.want {
+			t.Errorf("containsWord(%q, %q) = %v, want %v", c.text, c.word, got, c.want)
+		}
+	}
+}
+
+func TestInterestMatchOutranksRecency(t *testing.T) {
+	older := summary("ml", "c1", "Machine Learning Intern", "internship", nil, "unknown")
+	older.FirstSeenAt = now.Add(-10 * 24 * time.Hour)
+	newer := summary("ee", "c2", "Electrical Engineering Intern", "internship", nil, "unknown")
+	newer.FirstSeenAt = now
+	p := Profile{InterestMatch: map[string]float64{"ml": 1, "ee": 0}}
+	if got := ids(Default{}.Rank(p, nil, []store.JobSummary{newer, older}, now)); got[0] != "ml" {
+		t.Fatalf("order = %v, want the role matching interests first", got)
 	}
 }

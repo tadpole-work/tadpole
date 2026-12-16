@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"tadpole.work/tadpole/pkg/careers"
+	"tadpole.work/tadpole/pkg/normalize"
 	"tadpole.work/tadpole/pkg/tags"
 )
 
@@ -42,8 +43,9 @@ func (s *Store) retagIfTaggerChanged(ctx context.Context) error {
 }
 
 func tagUntagged(ctx context.Context, tx *sql.Tx) error {
-	update, err := tx.PrepareContext(ctx, `UPDATE jobs SET role_type = ?, year_eligibility = ?, opens_at = ?, sponsorship = ?,
-		level = ?, function = ?, employment_type = ?, work_mode = ?, remote_regions = ? WHERE id = ?`)
+	update, err := tx.PrepareContext(ctx, `UPDATE jobs SET opportunity_type = ?, opportunity_confidence = ?, role_type = ?,
+		year_eligibility = ?, opens_at = ?, sponsorship = ?, level = ?, function = ?, employment_type = ?, work_mode = ?,
+		remote_regions = ? WHERE id = ?`)
 	if err != nil {
 		return err
 	}
@@ -54,11 +56,13 @@ func tagUntagged(ctx context.Context, tx *sql.Tx) error {
 			return err
 		}
 		for _, j := range batch {
+			cls := normalize.Classify(j.input.Title, j.input.Description)
+			j.input.OpportunityType = cls.Type
 			t := careers.Tag(j.input)
 			g := tags.Tag(j.general)
 			years, _ := json.Marshal(nonNil(t.YearEligibility))
 			regions, _ := json.Marshal(g.RemoteRegions)
-			if _, err := update.ExecContext(ctx, t.RoleType, string(years), optionalUnixMilli(t.OpensAt), t.Sponsorship,
+			if _, err := update.ExecContext(ctx, cls.Type, cls.Confidence, t.RoleType, string(years), optionalUnixMilli(t.OpensAt), t.Sponsorship,
 				g.Level, g.Function, g.EmploymentType, g.Workplace, string(regions), j.id); err != nil {
 				return err
 			}
@@ -67,7 +71,7 @@ func tagUntagged(ctx context.Context, tx *sql.Tx) error {
 }
 
 func nextUntagged(ctx context.Context, tx *sql.Tx) ([]untaggedJob, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT id, title, description_md, opportunity_type, COALESCE(posted_at, first_seen_at),
+	rows, err := tx.QueryContext(ctx, `SELECT id, title, description_md, COALESCE(posted_at, first_seen_at),
 		locations_raw, country_codes, work_mode
 		FROM jobs WHERE role_type IS NULL LIMIT ?`, tagBatch)
 	if err != nil {
@@ -79,7 +83,7 @@ func nextUntagged(ctx context.Context, tx *sql.Tx) ([]untaggedJob, error) {
 		var j untaggedJob
 		var seen int64
 		var locations, countries string
-		if err := rows.Scan(&j.id, &j.input.Title, &j.input.Description, &j.input.OpportunityType, &seen,
+		if err := rows.Scan(&j.id, &j.input.Title, &j.input.Description, &seen,
 			&locations, &countries, &j.general.WorkMode); err != nil {
 			return nil, err
 		}

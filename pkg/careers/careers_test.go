@@ -60,10 +60,10 @@ func TestTag(t *testing.T) {
 			role: RoleGradScheme, years: []string{YearGraduate}, sponsorship: SponsorUnknown,
 		},
 		{
-			name: "apprenticeship is other",
+			name: "apprenticeship has its own role type",
 			posting: Posting{Title: "Degree Apprenticeship - Cyber", OpportunityType: "apprenticeship",
 				Description: "Study while you work."},
-			role: RoleOther, years: []string{}, sponsorship: SponsorUnknown,
+			role: RoleApprentice, years: []string{}, sponsorship: SponsorUnknown,
 		},
 		{
 			name: "senior role is not early careers",

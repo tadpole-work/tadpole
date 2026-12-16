@@ -67,6 +67,13 @@ type JobSummary struct {
 	Careers
 }
 
+func (j JobSummary) OpenedAt() time.Time {
+	if j.PostedAt != nil && !j.PostedAt.IsZero() && j.PostedAt.Before(j.FirstSeenAt) {
+		return *j.PostedAt
+	}
+	return j.FirstSeenAt
+}
+
 type Careers struct {
 	RoleType        string     `json:"roleType"`
 	YearEligibility []string   `json:"yearEligibility"`

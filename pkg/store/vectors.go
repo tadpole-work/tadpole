@@ -146,3 +146,21 @@ func (s *Store) nearest(ctx context.Context, model string, query []byte, k int) 
 	}
 	return out, nil
 }
+
+func (s *Store) Similarities(ctx context.Context, model string, query []byte, jobIDs []string) (map[string]int32, error) {
+	ids, vecs, err := s.vectors(ctx, model)
+	if err != nil {
+		return nil, err
+	}
+	wanted := make(map[string]bool, len(jobIDs))
+	for _, id := range jobIDs {
+		wanted[id] = true
+	}
+	out := make(map[string]int32, len(jobIDs))
+	for i, id := range ids {
+		if wanted[id] {
+			out[id] = embed.Dot(query, vecs[i])
+		}
+	}
+	return out, nil
+}
