@@ -16,6 +16,8 @@ type Crawl struct {
 	Concurrency int
 	HostRPS     float64
 	WorkdayRPS  float64
+
+	ProxyURL string
 }
 
 type Serve struct {
@@ -57,6 +59,7 @@ func LoadCrawl(getenv Getenv) (Crawl, error) {
 	if c.WorkdayRPS, err = strconv.ParseFloat(or(getenv("CRAWL_WORKDAY_RPS"), "0.5"), 64); err != nil || c.WorkdayRPS <= 0 {
 		errs = append(errs, errors.New("CRAWL_WORKDAY_RPS must be a positive number"))
 	}
+	c.ProxyURL = getenv("WORKDAY_PROXY_URL")
 	return c, errors.Join(errs...)
 }
 

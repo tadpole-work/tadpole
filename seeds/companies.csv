@@ -1,74 +1,160 @@
 name,ats_type,board_slug,careers_url,sectors,domain
 Airbnb,greenhouse,airbnb,,tech,airbnb.com
+Airbyte,ashby,airbyte,,tech;data,airbyte.com
+Airtable,greenhouse,airtable,,tech,airtable.com
+Airwallex,ashby,airwallex,,tech;fintech,airwallex.com
 Akuna Capital,greenhouse,akunacapital,,quant,akunacapital.com
 Anthropic,greenhouse,anthropic,,tech;ai,anthropic.com
 Asana,greenhouse,asana,,tech,asana.com
+Astronomer,ashby,astronomer,,tech;data,astronomer.io
+Attio,ashby,attio,,tech,attio.com
+Beamery,ashby,beamery,,tech,beamery.com
+Brex,greenhouse,brex,,tech;fintech,brex.com
+Celonis,greenhouse,celonis,,tech;data,celonis.com
+Cirrus Logic,greenhouse,cirruslogic,,tech;semiconductor,cirrus.com
+Clearwater Analytics,greenhouse,clearwater,,tech;fintech,clearwateranalytics.com
+ClickHouse,ashby,clickhouse,,tech;data,clickhouse.com
 Cloudflare,greenhouse,cloudflare,,tech,cloudflare.com
+Cockroach Labs,greenhouse,cockroachlabs,,tech;data,cockroachlabs.com
+Cohere,ashby,cohere,,tech;ai,cohere.com
 Coinbase,greenhouse,coinbase,,tech;fintech,coinbase.com
-DRW,greenhouse,drweng,,quant,drw.com
+Copper,greenhouse,copperco,,tech;fintech,copper.co
 Databricks,greenhouse,databricks,,tech,databricks.com
 Datadog,greenhouse,datadog,,tech,datadoghq.com
+Decagon,ashby,decagon,,tech;ai,decagon.ai
 Deliveroo,greenhouse,deliveroo,,tech,deliveroo.co.uk
+DRW,greenhouse,drweng,,quant,drw.com
+Dunnhumby,greenhouse,dunnhumby,,tech;data,dunnhumby.com
 Elastic,greenhouse,elastic,,tech,elastic.co
 ElevenLabs,ashby,elevenlabs,,tech;ai,elevenlabs.io
+Elliptic,ashby,elliptic,,tech;fintech,elliptic.co
 Faculty,ashby,faculty,,tech;ai,faculty.ai
+Faire,greenhouse,faire,,tech,faire.com
+Farfetch,lever,farfetch,,tech;retail,farfetch.com
 Figma,greenhouse,figma,,tech,figma.com
+Fireblocks,greenhouse,fireblocks,,tech;fintech,fireblocks.com
 Five Rings,greenhouse,fiveringsllc,,quant,fiverings.com
+Fivetran,greenhouse,fivetran,,tech;data,fivetran.com
 Flow Traders,greenhouse,flowtraders,,quant,flowtraders.com
+Form3,greenhouse,form3,,tech;fintech,form3.tech
+Freetrade,ashby,freetrade,,tech;fintech,freetrade.io
 GitLab,greenhouse,gitlab,,tech,gitlab.com
 GoCardless,greenhouse,gocardless,,tech;fintech,gocardless.com
+Grafana Labs,greenhouse,grafanalabs,,tech,grafana.com
+Graphcore,greenhouse,graphcore,,tech;ai,graphcore.ai
+GSA Capital,greenhouse,gsacapital,,quant,gsacapital.com
+Gusto,greenhouse,gusto,,tech;fintech,gusto.com
+Gymshark,greenhouse,gymshark,,tech;retail,gymshark.com
+Harvey,ashby,harvey,,tech;ai,harvey.ai
+Healx,lever,healx,,tech;ai,healx.ai
+HelloFresh,greenhouse,hellofresh,,tech,hellofresh.com
+Helsing,greenhouse,helsing,,tech;ai;defence,helsing.ai
 Hudson River Trading,greenhouse,wehrtyou,,quant,hudsonrivertrading.com
 IMC Trading,greenhouse,imc,,quant,imc.com
 Improbable,ashby,improbable,,tech,improbable.io
+Intercom,greenhouse,intercom,,tech,intercom.com
 Isomorphic Labs,greenhouse,isomorphiclabs,,tech;ai,isomorphiclabs.com
 Jane Street,greenhouse,janestreet,,quant,janestreet.com
 Jump Trading,greenhouse,jumptrading,,quant,jumptrading.com
+LangChain,ashby,langchain,,tech;ai,langchain.com
 Linear,ashby,linear,,tech,linear.app
+Lovable,greenhouse,lovable,,tech;ai,lovable.dev
 Man Group,greenhouse,mangroup,,quant;finance,man.com
 Marshmallow,ashby,marshmallow,,tech;fintech,marshmallow.com
 Maven Securities,ashby,maven,,quant,mavensecurities.com
+Mercury,greenhouse,mercury,,tech;fintech,mercury.com
+Miro,ashby,miro,,tech,miro.com
+Modal,ashby,modal,,tech;ai,modal.com
+Moneybox,ashby,moneybox,,tech;fintech,moneyboxapp.com
 MongoDB,greenhouse,mongodb,,tech,mongodb.com
 Monzo,greenhouse,monzo,,tech;fintech,monzo.com
+Multiverse,ashby,multiverse,,tech,multiverse.io
+n8n,ashby,n8n,,tech,n8n.io
+Neon,lever,neon,,tech;data,neon.tech
 Notion,ashby,notion,,tech,notion.so
+Nuro,greenhouse,nuro,,tech;ai,nuro.ai
+Ocado Group,greenhouse,ocadogroup,,tech;retail,ocadogroup.com
 Okta,greenhouse,okta,,tech,okta.com
 OpenAI,ashby,openai,,tech;ai,openai.com
 Optiver,greenhouse,optiverus,,quant,optiver.com
+Oyster,ashby,oyster,,tech,oysterhr.com
 Paddle,ashby,paddle,,tech;fintech,paddle.com
 Palantir,lever,palantir,,tech,palantir.com
+Perplexity,ashby,perplexity,,tech;ai,perplexity.ai
+Pinecone,ashby,pinecone,,tech;ai,pinecone.io
 Pinterest,greenhouse,pinterest,,tech,pinterest.com
+PlanetScale,greenhouse,planetscale,,tech;data,planetscale.com
+Pleo,ashby,pleo,,tech;fintech,pleo.io
 Point72,greenhouse,point72,,quant;finance,point72.com
 PolyAI,greenhouse,polyai,,tech;ai,poly.ai
+Posthog,ashby,posthog,,tech;data,posthog.com
+Prefect,ashby,prefect,,tech;data,prefect.io
+Primer,ashby,primer,,tech;fintech,primer.io
+Quantexa,ashby,quantexa,,tech;ai;data,quantexa.com
 Qube Research & Technologies,greenhouse,quberesearchandtechnologies,,quant,qube-rt.com
+Railway,ashby,railway,,tech,railway.com
 Reddit,greenhouse,reddit,,tech,reddit.com
+Render,ashby,render,,tech,render.com
 Robinhood,greenhouse,robinhood,,tech;fintech,robinhood.com
+Rockstar Games,greenhouse,rockstargames,,tech;gaming,rockstargames.com
+Roku,greenhouse,roku,,tech,roku.com
 Schonfeld,greenhouse,schonfeld,,quant;finance,schonfeld.com
+Sentry,ashby,sentry,,tech,sentry.io
+Sierra,ashby,sierra,,tech;ai,sierra.ai
 Snowflake,ashby,snowflake,,tech,snowflake.com
 Snyk,ashby,snyk,,tech,snyk.io
 Spotify,lever,spotify,,tech,spotify.com
 Squarepoint Capital,greenhouse,squarepointcapital,,quant,squarepoint-capital.com
 Stability AI,greenhouse,stabilityai,,tech;ai,stability.ai
 Stripe,greenhouse,stripe,,tech;fintech,stripe.com
+Supabase,ashby,supabase,,tech;data,supabase.com
+Supercell,ashby,supercell,,tech;gaming,supercell.com
 Synthesia,ashby,synthesia,,tech;ai,synthesia.io
+Tanium,greenhouse,tanium,,tech;security,tanium.com
+Temporal,ashby,temporal,,tech,temporal.io
 Tide,greenhouse,tide,,tech;fintech,tide.co
 Tower Research Capital,greenhouse,towerresearchcapital,,quant,tower-research.com
 Trainline,ashby,trainline,,tech,thetrainline.com
+TrueLayer,ashby,truelayer,,tech;fintech,truelayer.com
 Twilio,greenhouse,twilio,,tech,twilio.com
+UiPath,ashby,uipath,,tech;ai,uipath.com
 Vercel,greenhouse,vercel,,tech,vercel.com
 Virtu Financial,greenhouse,virtu,,quant,virtu.com
+Waymo,greenhouse,waymo,,tech;ai,waymo.com
 Wayve,ashby,wayve,,tech;ai,wayve.ai
+Weaviate,ashby,weaviate,,tech;ai,weaviate.io
 Winton,greenhouse,winton,,quant,winton.com
+Writer,ashby,writer,,tech;ai,writer.com
 XTX Markets,greenhouse,xtxmarketstechnologies,,quant,xtxmarkets.com
-BlackRock,workday,blackrock/wd1/BlackRock_Professional,https://blackrock.wd1.myworkdayjobs.com/BlackRock_Professional,finance,blackrock.com
-Citi,workday,citi/wd5/2,https://citi.wd5.myworkdayjobs.com/2,finance;ib,citi.com
-Morgan Stanley,workday,ms/wd5/External,https://ms.wd5.myworkdayjobs.com/External,finance;ib,morganstanley.com
-NatWest Group,workday,rbs/wd3/RBS,https://rbs.wd3.myworkdayjobs.com/RBS,finance,natwestgroup.com
-Lloyds Banking Group,workday,lbg/wd3/LBG_Careers,https://lbg.wd3.myworkdayjobs.com/LBG_Careers,finance,lloydsbankinggroup.com
-MUFG,workday,mufgub/wd3/MUFG-Careers,https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers,finance;ib,mufg.jp
-State Street,workday,statestreet/wd1/Global,https://statestreet.wd1.myworkdayjobs.com/Global,finance,statestreet.com
-LSEG,workday,lseg/wd3/Careers,https://lseg.wd3.myworkdayjobs.com/Careers,finance;tech,lseg.com
-Aviva,workday,aviva/wd1/External,https://aviva.wd1.myworkdayjobs.com/External,finance,aviva.com
-Mastercard,workday,mastercard/wd1/CorporateCareers,https://mastercard.wd1.myworkdayjobs.com/CorporateCareers,finance;tech,mastercard.com
-Salesforce,workday,salesforce/wd12/External_Career_Site,https://salesforce.wd12.myworkdayjobs.com/External_Career_Site,tech,salesforce.com
-NVIDIA,workday,nvidia/wd5/NVIDIAExternalCareerSite,https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite,tech,nvidia.com
+YugabyteDB,greenhouse,yugabyte,,tech;data,yugabyte.com
+Zego,ashby,zego,,tech;fintech,zego.com
+Zilch,ashby,zilch,,tech;fintech,zilch.com
+Zopa,lever,zopa,,tech;fintech,zopa.com
 Adobe,workday,adobe/wd5/external_experienced,https://adobe.wd5.myworkdayjobs.com/external_experienced,tech,adobe.com
+AVEVA,workday,aveva/wd3/AVEVA_early_careers,https://aveva.wd3.myworkdayjobs.com/AVEVA_early_careers,tech,aveva.com
+Aviva,workday,aviva/wd1/External,https://aviva.wd1.myworkdayjobs.com/External,finance,aviva.com
+Baker Hughes,workday,bakerhughes/wd5/BakerHughes,https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes,energy;engineering,bakerhughes.com
+Barclays,workday,barclays/wd3/External_Career_Site_Barclays,https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays,finance;ib,barclays.com
+BlackRock,workday,blackrock/wd1/BlackRock_Professional,https://blackrock.wd1.myworkdayjobs.com/BlackRock_Professional,finance,blackrock.com
+Blackstone,workday,blackstone/wd1/Blackstone_Campus_Careers,https://blackstone.wd1.myworkdayjobs.com/Blackstone_Campus_Careers,finance,blackstone.com
+Bloomberg,workday,bloomberg/wd1/Bloombergindustrygroup_External_Career_Site,https://bloomberg.wd1.myworkdayjobs.com/Bloombergindustrygroup_External_Career_Site,tech;finance,bloomberg.com
+Cadence,workday,cadence/wd1/University_Talent,https://cadence.wd1.myworkdayjobs.com/University_Talent,tech;semiconductor,cadence.com
+Citi,workday,citi/wd5/2,https://citi.wd5.myworkdayjobs.com/2,finance;ib,citi.com
+Deutsche Bank,workday,db/wd3/DBWebsite,https://db.wd3.myworkdayjobs.com/DBWebsite,finance;ib,db.com
+Expedia,workday,expedia/wd108/search,https://expedia.wd108.myworkdayjobs.com/search,tech,expedia.com
 Intel,workday,intel/wd1/External,https://intel.wd1.myworkdayjobs.com/External,tech,intel.com
+Lloyds Banking Group,workday,lbg/wd3/LBG_Careers,https://lbg.wd3.myworkdayjobs.com/LBG_Careers,finance,lloydsbankinggroup.com
+LSEG,workday,lseg/wd3/Careers,https://lseg.wd3.myworkdayjobs.com/Careers,finance;tech,lseg.com
+Mastercard,workday,mastercard/wd1/CorporateCareers,https://mastercard.wd1.myworkdayjobs.com/CorporateCareers,finance;tech,mastercard.com
+MBDA,workday,mbda/wd3/MBDA-UK,https://mbda.wd3.myworkdayjobs.com/MBDA-UK,engineering;defence,mbda-systems.com
+Morgan Stanley,workday,ms/wd5/External,https://ms.wd5.myworkdayjobs.com/External,finance;ib,morganstanley.com
+MUFG,workday,mufgub/wd3/MUFG-Careers,https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers,finance;ib,mufg.jp
+NatWest Group,workday,rbs/wd3/RBS,https://rbs.wd3.myworkdayjobs.com/RBS,finance,natwestgroup.com
+NCR Atleos,workday,ncratleos/wd1/ext_intern,https://ncratleos.wd1.myworkdayjobs.com/ext_intern,tech;fintech,ncratleos.com
+Nordic Semiconductor,workday,nordic/wd1/Nordic,https://nordic.wd1.myworkdayjobs.com/Nordic,tech;semiconductor,nordicsemi.com
+NVIDIA,workday,nvidia/wd5/NVIDIAExternalCareerSite,https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite,tech,nvidia.com
+PwC,workday,pwc/wd3/Global_Campus_Careers,https://pwc.wd3.myworkdayjobs.com/Global_Campus_Careers,consulting,pwc.com
+Salesforce,workday,salesforce/wd12/External_Career_Site,https://salesforce.wd12.myworkdayjobs.com/External_Career_Site,tech,salesforce.com
+Shell,workday,shell/wd3/ShellCareers,https://shell.wd3.myworkdayjobs.com/ShellCareers,energy,shell.com
+State Street,workday,statestreet/wd1/Global,https://statestreet.wd1.myworkdayjobs.com/Global,finance,statestreet.com
+Visa,workday,visa/wd5/Visa_Early_Careers,https://visa.wd5.myworkdayjobs.com/Visa_Early_Careers,tech;fintech,visa.com

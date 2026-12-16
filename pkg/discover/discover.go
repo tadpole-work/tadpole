@@ -96,10 +96,15 @@ func FromURL(raw string) (Board, bool) {
 type Discoverer struct {
 	Sources source.Registry
 	Pages   *fetch.Client
+	Workday *fetch.Client
 }
 
 func Discover(ctx context.Context, sources source.Registry, input string) (Found, error) {
 	return Discoverer{Sources: sources, Pages: fetch.NewPublic()}.Discover(ctx, input)
+}
+
+func DiscoverWith(ctx context.Context, sources source.Registry, workday *fetch.Client, input string) (Found, error) {
+	return Discoverer{Sources: sources, Pages: fetch.NewPublic(), Workday: workday}.Discover(ctx, input)
 }
 
 func (d Discoverer) Discover(ctx context.Context, input string) (Found, error) {
@@ -109,19 +114,85 @@ func (d Discoverer) Discover(ctx context.Context, input string) (Found, error) {
 	}
 	page, ok := pageURL(input)
 	if !ok {
-		if !slugPattern.MatchString(input) {
+		if !slugPattern.MatchString(input) && !looksLikeName(input) {
 			return Found{}, fmt.Errorf("%w: %q is neither a careers URL nor a board slug", ErrNotFound, input)
 		}
-		return d.probe(ctx, []string{input})
+		if found, err := d.probe(ctx, SlugCandidates(input)); err == nil {
+			return found, nil
+		}
+		return d.resolveWorkday(ctx, SlugCandidates(input))
 	}
 	if d.Pages != nil {
 		if found, err := d.fromPage(ctx, page); err == nil {
 			return found, nil
 		}
 	}
-	found, err := d.probe(ctx, slugsFromHost(page.Hostname()))
-	found.Guessed = err == nil
-	return found, err
+	slugs := slugsFromHost(page.Hostname())
+	if found, err := d.probe(ctx, slugs); err == nil {
+		found.Guessed = true
+		return found, nil
+	}
+	if found, err := d.resolveWorkday(ctx, slugs); err == nil {
+		return found, nil
+	}
+	return Found{}, fmt.Errorf("%w: no board with open jobs for %s", ErrNotFound, strings.Join(slugs, " or "))
+}
+
+func (d Discoverer) resolveWorkday(ctx context.Context, slugs []string) (Found, error) {
+	if d.Workday == nil {
+		return Found{}, fmt.Errorf("%w: no Workday board for %s", ErrNotFound, strings.Join(slugs, " or "))
+	}
+	for _, slug := range slugs {
+		sites, err := ResolveWorkday(ctx, d.Workday, slug)
+		if ctx.Err() != nil {
+			return Found{}, ctx.Err()
+		}
+		if err != nil {
+			continue
+		}
+		ordered := append([]WorkdaySite{}, sites...)
+		slices.SortStableFunc(ordered, func(a, b WorkdaySite) int {
+			if a.CrawlAllowed != b.CrawlAllowed {
+				if a.CrawlAllowed {
+					return -1
+				}
+				return 1
+			}
+			return 0
+		})
+		var best Found
+		for _, s := range ordered {
+			found, err := verify(ctx, d.Sources, Board{"workday", s.BoardSlug()}, true)
+			if ctx.Err() != nil {
+				return Found{}, ctx.Err()
+			}
+			if err == nil && found.Jobs > best.Jobs {
+				best = found
+				best.Guessed = true
+			}
+		}
+		if best.Jobs > 0 {
+			return best, nil
+		}
+	}
+	return Found{}, fmt.Errorf("%w: no Workday board with open jobs for %s", ErrNotFound, strings.Join(slugs, " or "))
+}
+
+func looksLikeName(input string) bool {
+	if input == "" || len(input) > 80 {
+		return false
+	}
+	hasLetter := false
+	for _, r := range input {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z':
+			hasLetter = true
+		case r == ' ' || r == '-' || r == '_' || r == '&' || (r >= '0' && r <= '9') || r == '.':
+		default:
+			return false
+		}
+	}
+	return hasLetter
 }
 
 func pageURL(input string) (*url.URL, bool) {
