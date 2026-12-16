@@ -100,7 +100,8 @@ func rebind(query string) string {
 			quote = r
 		case r == '?':
 			n++
-			b.WriteString("$" + strconv.Itoa(n))
+			b.WriteByte('$')
+			b.WriteString(strconv.Itoa(n))
 			continue
 		}
 		b.WriteRune(r)

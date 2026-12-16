@@ -135,6 +135,9 @@ func (s *Store) Changes(ctx context.Context, since int64, limit int) (FeedPage, 
 		changes = append(changes, c)
 	}
 	rows.Close()
+	if err := rows.Err(); err != nil {
+		return page, err
+	}
 	if len(changes) > limit {
 		changes, page.More = changes[:limit], true
 	}

@@ -228,7 +228,11 @@ func buildSearch(p SearchParams, pg bool) (string, []any) {
 			return
 		}
 		encoded, _ := json.Marshal(values)
-		b.WriteString(` AND ` + column + ` IN (` + jsonValues(pg, "?") + `)`)
+		b.WriteString(` AND `)
+		b.WriteString(column)
+		b.WriteString(` IN (`)
+		b.WriteString(jsonValues(pg, "?"))
+		b.WriteString(`)`)
 		args = append(args, string(encoded))
 	}
 	overlaps := func(column string, values []string) {
@@ -236,7 +240,11 @@ func buildSearch(p SearchParams, pg bool) (string, []any) {
 			return
 		}
 		encoded, _ := json.Marshal(values)
-		b.WriteString(` AND EXISTS (SELECT 1 FROM (` + jsonValues(pg, column) + `) v WHERE v.value IN (` + jsonValues(pg, "?") + `))`)
+		b.WriteString(` AND EXISTS (SELECT 1 FROM (`)
+		b.WriteString(jsonValues(pg, column))
+		b.WriteString(`) v WHERE v.value IN (`)
+		b.WriteString(jsonValues(pg, "?"))
+		b.WriteString(`))`)
 		args = append(args, string(encoded))
 	}
 	overlaps("j.place_ids", p.PlaceIDs)
@@ -246,7 +254,11 @@ func buildSearch(p SearchParams, pg bool) (string, []any) {
 	anyOf("j.sponsorship", p.Sponsorship)
 	if len(p.YearGroups) > 0 {
 		encoded, _ := json.Marshal(p.YearGroups)
-		b.WriteString(` AND (j.year_eligibility IN ('[]', '[ ]') OR EXISTS (SELECT 1 FROM (` + jsonValues(pg, "j.year_eligibility") + `) v WHERE v.value IN (` + jsonValues(pg, "?") + `)))`)
+		b.WriteString(` AND (j.year_eligibility IN ('[]', '[ ]') OR EXISTS (SELECT 1 FROM (`)
+		b.WriteString(jsonValues(pg, "j.year_eligibility"))
+		b.WriteString(`) v WHERE v.value IN (`)
+		b.WriteString(jsonValues(pg, "?"))
+		b.WriteString(`)))`)
 		args = append(args, string(encoded))
 	}
 	anyOf("j.level", p.Seniorities)
@@ -256,7 +268,9 @@ func buildSearch(p SearchParams, pg bool) (string, []any) {
 	anyOf("j.company_id", p.CompanyIDs)
 	if p.onlyIDs != nil {
 		encoded, _ := json.Marshal(p.onlyIDs)
-		b.WriteString(` AND j.id IN (` + jsonValues(pg, "?") + `)`)
+		b.WriteString(` AND j.id IN (`)
+		b.WriteString(jsonValues(pg, "?"))
+		b.WriteString(`)`)
 		args = append(args, string(encoded))
 	}
 	if p.RemoteOnly {
@@ -282,7 +296,9 @@ func buildSearch(p SearchParams, pg bool) (string, []any) {
 	case p.onlyIDs != nil:
 		encoded, _ := json.Marshal(p.onlyIDs)
 		if pg {
-			b.WriteString(` ORDER BY array_position(ARRAY(` + jsonValues(pg, "?") + `), j.id)`)
+			b.WriteString(` ORDER BY array_position(ARRAY(`)
+			b.WriteString(jsonValues(pg, "?"))
+			b.WriteString(`), j.id)`)
 		} else {
 			b.WriteString(` ORDER BY (SELECT key FROM json_each(?) WHERE value = j.id)`)
 		}
