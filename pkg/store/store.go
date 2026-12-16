@@ -58,7 +58,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 		write.Close()
 		return nil, err
 	}
-	if err := s.retagIfTaggerChanged(ctx); err != nil {
+	if err := s.Retag(ctx); err != nil {
 		s.Close()
 		return nil, err
 	}
@@ -72,10 +72,6 @@ func openPostgres(ctx context.Context, dsn string) (*Store, error) {
 	}
 	s := &Store{write: db, read: db, now: time.Now, pg: true}
 	if err := s.migrate(ctx); err != nil {
-		db.Close()
-		return nil, err
-	}
-	if err := s.retagIfTaggerChanged(ctx); err != nil {
 		db.Close()
 		return nil, err
 	}

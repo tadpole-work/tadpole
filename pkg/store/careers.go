@@ -24,7 +24,7 @@ type untaggedJob struct {
 
 const taggerVersion = careers.Version + "." + tags.Version
 
-func (s *Store) retagIfTaggerChanged(ctx context.Context) error {
+func (s *Store) Retag(ctx context.Context) error {
 	version, err := s.Setting(ctx, careersTaggerSetting)
 	if err != nil || version == taggerVersion {
 		return err
