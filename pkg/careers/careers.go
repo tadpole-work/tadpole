@@ -8,7 +8,7 @@ import (
 	"tadpole.work/tadpole/pkg/normalize"
 )
 
-const Version = "2"
+const Version = "3"
 
 const (
 	RoleSpringWeek  = "spring_week"
@@ -107,7 +107,7 @@ var yearMentions = []struct {
 	{regexp.MustCompile(`(?i)\b(recent(ly)? graduat\w*|already graduated|have graduated|graduated (in|within))\b`), YearGraduate},
 }
 
-var graduationYear = regexp.MustCompile(`(?i)\b(graduat(?:e|es|ing|ion)|class of)\b[^.\n]{0,40}?\b(20\d\d)\b`)
+var graduationYear = regexp.MustCompile(`(?i)\b(?:graduat(?:e|es|ing|ion)|grads?|class of)\b[^.\n]{0,40}?\b(20\d\d)\b|\b(20\d\d) (?:(?:new|college|university) )*grad(?:uate)?s?\b`)
 
 var defaultYears = map[string][]string{
 	RoleSpringWeek: {YearFirst},
@@ -125,7 +125,7 @@ func yearEligibility(text, role string, seen time.Time) []string {
 		}
 	}
 	for _, m := range graduationYear.FindAllStringSubmatch(text, 5) {
-		year, _ := strconv.Atoi(m[2])
+		year, _ := strconv.Atoi(m[1] + m[2])
 		for _, y := range yearsGraduatingIn(year, seen) {
 			found[y] = true
 		}

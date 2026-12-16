@@ -31,6 +31,7 @@ type RawJob struct {
 	PostedAt      *time.Time
 	Deadline      *time.Time
 	SalaryText    string
+	Country       string
 }
 
 type Result struct {

@@ -29,6 +29,10 @@ func TestSemanticAndHybridSearch(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	got, err := s.JobVectors(ctx, "m", []string{JobID(company, "ds"), "missing"})
+	if err != nil || len(got) != 1 || string(got[JobID(company, "ds")]) != string(vec(0, 1)) {
+		t.Fatalf("job vectors = %v, %v", got, err)
+	}
 	titles := func(p SearchParams) []string {
 		got, err := s.SearchJobs(ctx, p)
 		if err != nil {

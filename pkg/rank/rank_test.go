@@ -44,6 +44,17 @@ func TestEligibility(t *testing.T) {
 			t.Errorf("%s: eligible = %v, want %v", tc.name, got, tc.want)
 		}
 	}
+	uk := Profile{Countries: []string{"GB"}, Remote: true}
+	us := summary("8", "c", "Intern", "internship", nil, "unknown")
+	us.CountryCodes = []string{"US"}
+	unknown := summary("9", "c", "Intern", "internship", nil, "unknown")
+	if Eligible(uk, us) || Eligible(uk, unknown) {
+		t.Error("a UK search should skip roles in the US or with no known country")
+	}
+	unknown.WorkMode, unknown.Regions = "remote", []string{"worldwide"}
+	if !Eligible(uk, unknown) {
+		t.Error("worldwide remote roles should reach a UK search that accepts remote")
+	}
 	if Eligible(Profile{RoleTypes: []string{"internship"}}, summary("7", "c", "Spring Week", "spring_week", nil, "unknown")) {
 		t.Error("role type preferences should filter")
 	}
@@ -215,5 +226,22 @@ func TestInterestMatchOutranksRecency(t *testing.T) {
 	p := Profile{InterestMatch: map[string]float64{"ml": 1, "ee": 0}}
 	if got := ids(Default{}.Rank(p, nil, []store.JobSummary{newer, older}, now)); got[0] != "ml" {
 		t.Fatalf("order = %v, want the role matching interests first", got)
+	}
+}
+
+func TestScoreIsWeightedFeatures(t *testing.T) {
+	now := time.Now()
+	j := summary("1", "c", "Python Developer Intern", "internship", nil, "unknown")
+	j.FirstSeenAt = now
+	s := score(Profile{Keywords: []string{"python"}, TasteMatch: map[string]float64{"1": 1}}, nil, j, now)
+	var want float64
+	for f, v := range s.Features {
+		want += Weights[f] * v
+	}
+	if s.Score != want || s.Features[FeatureKeywordInTitle] != 1 || s.Features[FeatureTaste] != 1 {
+		t.Fatalf("score %v from features %v", s.Score, s.Features)
+	}
+	if !slices.Contains(s.Reasons, "like roles you saved") {
+		t.Fatalf("reasons: %q", s.Reasons)
 	}
 }

@@ -3,6 +3,7 @@ package normalize
 import (
 	"errors"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -47,6 +48,10 @@ func Normalize(companyID string, raw source.RawJob, now time.Time) (Job, error) 
 
 	locsRaw := compact(raw.Locations)
 	loc := ParseLocations(locsRaw)
+	if cc := raw.Country; len(cc) == 2 && !slices.Contains(loc.Countries, cc) {
+		loc.Countries = append(loc.Countries, cc)
+		slices.Sort(loc.Countries)
+	}
 	cls := Classify(title, md)
 
 	ref := now

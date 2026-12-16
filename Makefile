@@ -1,4 +1,4 @@
-.PHONY: lint test
+.PHONY: lint test cities
 
 lint:
 	go vet ./...
@@ -9,3 +9,6 @@ lint:
 
 test:
 	go test -race ./...
+
+cities:
+	go run ./tools/gencities

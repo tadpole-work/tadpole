@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -108,4 +109,13 @@ func contains(s []string, v string) bool {
 		}
 	}
 	return false
+}
+
+func TestATSCountryFillsVagueLocations(t *testing.T) {
+	j, err := Normalize("c1", source.RawJob{
+		ExternalID: "1", Title: "Intern", ApplyURL: "https://x.example/1", Locations: []string{"2 Locations"}, Country: "US",
+	}, time.Now())
+	if err != nil || !slices.Equal(j.CountryCodes, []string{"US"}) {
+		t.Fatalf("countries=%v err=%v", j.CountryCodes, err)
+	}
 }
