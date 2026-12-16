@@ -34,7 +34,6 @@
 <form class="search" action="/" method="get" role="search">
 <label class="input"><span class="icon icon-search"></span><span class="sr-only">Search postings</span><input id="q" type="search" name="q" value="{{.Query}}" placeholder="Search postings, employers, skills" {{if eq .Page "jobs"}}form="filters"{{end}}><kbd>/</kbd></label>
 </form>
-<p class="topbar-note">Only this machine can open this dashboard.</p>
 </header>
 <main class="content">
 {{if and .Waiting (ne .Page "applications")}}
