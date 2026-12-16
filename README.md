@@ -249,11 +249,9 @@ With the real per-host limit of 2 requests per second, the rate limiter sets the
 </details>
 
 <details>
-<summary><b>Classifier and ranking</b></summary>
+<summary><b>Classifier and places</b></summary>
 
 **Classifier.** `pkg/careers/testdata/labelled.jsonl` holds real-style postings with their right answers. `go test ./pkg/careers -run Labelled -v` prints how many the classifier gets right for each field. To handle a new edge case, add a line for it first, then change the code until it passes. A line with a `known` note logs a known miss without failing the build.
-
-**Ranking.** A role's score is a set of named features, such as `keyword_title`, `fresh` and `taste`, each multiplied by its weight in `rank.Weights` in `pkg/rank/rank.go`. The weights are hand-set for now. To fit them later, export the logged digests from tadpole-cloud with `tadpole-cloud export-feedback`. Fit a logistic regression that predicts a save or an apply from each row's `features`, then copy the fitted coefficients into `rank.Weights`. Check the result on a held-out month before you ship it. Try this once there are a few thousand actions; fitting less data than that does worse than the hand-set weights.
 
 **Places.** `pkg/normalize/cities.tsv.gz` maps every city of 15,000 or more people to its country. `make cities` rebuilds it from GeoNames.
 
