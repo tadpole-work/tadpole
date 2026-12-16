@@ -38,7 +38,7 @@ Agent  prepare_application(job: "spotify-ads-platform")
        queue_application(...) → waiting for your approval in the dashboard
 ```
 
-Nothing goes out until you open the dashboard, read each answer, and press send. The application is then submitted in a visible Chrome window on your machine.
+Nothing goes out until you open the dashboard and press send. The application page keeps the review short: any legal agreement you have to answer yourself sits at the top, the answers your agent drafted come next, and the fields filled straight from your CV are tucked behind a line you can expand if you want them. One button approves and sends it, in a visible Chrome window on your machine.
 
 ## What you can ask
 
@@ -111,7 +111,7 @@ Text that comes from job boards is marked as untrusted in every tool result. `ta
 
 ## Apply, with you in control
 
-tadpole fills Greenhouse, Lever and Ashby forms, the ones that need no account. Your agent answers the custom questions from your CV, then the application waits in the dashboard showing exactly what will be sent.
+tadpole fills Greenhouse, Lever and Ashby forms, the ones that need no account. Your agent answers the custom questions from your CV, then the application waits in the dashboard. The review groups the form by who filled it: legal agreements for you to answer, the answers your agent drafted, and a collapsed list of the fields taken from your CV, so the parts that need your attention are the parts you see first.
 
 - **Nothing is sent without your approval.** Agents cannot approve unless you set `TADPOLE_AGENT_APPROVAL=true`.
 - **Legal agreements are yours to answer.** Arbitration, consent and certification questions are never filled by the agent or by tadpole.
