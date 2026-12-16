@@ -46,6 +46,14 @@ func TestCareersTagsAreWrittenAndBackfilled(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
+	if s.pg {
+		if got, err := s.GetJob(ctx, id); err != nil || got.RoleType != "other" {
+			t.Fatalf("Postgres Open retagged before serving: %+v %v", got, err)
+		}
+		if err := s.Retag(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
 	assertTagged("after a tagger version change")
 	if v, _ := s.Setting(ctx, careersTaggerSetting); v == "0" {
 		t.Fatal("tagger version was not recorded")
