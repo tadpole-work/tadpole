@@ -168,7 +168,9 @@ func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Sco
 	s := Scored{Job: j}
 	add := func(points float64, reason string) {
 		s.Score += points
-		s.Reasons = append(s.Reasons, reason)
+		if points > 0 {
+			s.Reasons = append(s.Reasons, reason)
+		}
 	}
 	title, snippet := strings.ToLower(j.Title), strings.ToLower(j.Snippet)
 	for _, k := range p.Keywords {
@@ -229,10 +231,10 @@ func applyFeedback(history []Feedback, j store.JobSummary, add func(float64, str
 		}
 	}
 	if companyDelta != 0 {
-		add(companyDelta, "company feedback")
+		add(companyDelta, "an employer you liked")
 	}
 	if titleDelta != 0 {
-		add(titleDelta, "similar to roles you rated")
+		add(titleDelta, "similar to roles you liked")
 	}
 }
 
