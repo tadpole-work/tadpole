@@ -1,0 +1,58 @@
+{"title":"PCB Design Engineer - New College Grad 2027","locations":["2 Locations"],"type":"graduate_scheme","role":"grad_scheme","years":["final"],"level":"entry"}
+{"title":"ASIC Design Engineer, NCG","locations":["US, CA, Santa Clara"],"type":"graduate_scheme","role":"grad_scheme","countries":["US"]}
+{"title":"Software Engineer (Grad 2027)","locations":["New York, NY"],"type":"graduate_scheme","role":"grad_scheme","years":["final"],"countries":["US"]}
+{"title":"2027 University Graduate - Hardware Engineer","locations":["Taiwan, Taipei"],"type":"graduate_scheme","role":"grad_scheme","years":["final"],"countries":["TW"]}
+{"title":"Software Engineer, Class of 2028","type":"graduate_scheme","role":"grad_scheme","years":["penultimate"]}
+{"title":"Technology Graduate Programme 2027","description":"Open to final year students and recent graduates.","locations":["London, United Kingdom"],"type":"graduate_scheme","role":"grad_scheme","years":["final","graduate"],"countries":["GB"]}
+{"title":"Graduate Software Engineer","locations":["Manchester"],"type":"graduate_scheme","role":"grad_scheme","years":["final","graduate"],"countries":["GB"],"level":"entry"}
+{"title":"2027 Spring Week - Markets","description":"Our Spring Week is open to first-year students on a three-year degree.","locations":["London"],"type":"spring_week","role":"spring_week","years":["first"],"countries":["GB"]}
+{"title":"Technology Insight Day","description":"Spend a day with our engineers.","type":"spring_week","role":"insight","years":["first","second"]}
+{"title":"Software Engineering Summer Intern 2027","description":"You are graduating in 2028 with a degree in Computer Science.","locations":["Edinburgh, Scotland"],"type":"summer_internship","role":"internship","years":["penultimate"],"countries":["GB"],"level":"intern"}
+{"title":"Quant Research Internship","description":"We welcome penultimate-year and 1st year students.","type":"summer_internship","role":"internship","years":["first","penultimate"]}
+{"title":"Summer Analyst 2027 - Investment Banking","locations":["London, England, United Kingdom"],"type":"summer_internship","role":"internship","years":["penultimate"],"countries":["GB"]}
+{"title":"Off-Cycle Internship - Operations","locations":["Dublin, Ireland"],"type":"off_cycle_internship","role":"internship","countries":["IE"]}
+{"title":"Software Engineering Co-op (Summer 2027)","locations":["Toronto, ON, Canada"],"type":"coop","role":"internship","countries":["CA"]}
+{"title":"Industrial Placement - Data","description":"A 12-month year in industry.","locations":["Reading, UK"],"type":"placement","role":"placement","years":["second","penultimate"],"countries":["GB"]}
+{"title":"Year in Industry Placement - Engineering","locations":["Bristol"],"type":"placement","role":"placement","countries":["GB"]}
+{"title":"Degree Apprenticeship - Software Engineering","locations":["Leeds"],"type":"apprenticeship","role":"apprenticeship","countries":["GB"]}
+{"title":"Senior Backend Engineer","description":"Mentor our interns.","locations":["London"],"type":"not_early_careers","role":"none","countries":["GB"],"level":"senior"}
+{"title":"Senior Product Manager","locations":["Remote - UK"],"type":"not_early_careers","role":"none","level":"lead"}
+{"title":"Full Stack Engineer","locations":["Berlin, Germany"],"type":"not_early_careers","role":"none","countries":["DE"]}
+{"title":"User Onboarding Expert","type":"not_early_careers","role":"none"}
+{"title":"Early Careers Program Manager","type":"not_early_careers","role":"none"}
+{"title":"Head of Early Careers","type":"not_early_careers","role":"none","level":"lead"}
+{"title":"University Relations Specialist","type":"not_early_careers","role":"none"}
+{"title":"Internship Programme Coordinator","type":"not_early_careers","role":"none"}
+{"title":"Campus Recruiter","type":"not_early_careers","role":"none"}
+{"title":"Engineering Manager, Intern Programs","type":"not_early_careers","role":"none","level":"lead","known":"title names the intern programme the manager runs"}
+{"title":"Machine Learning Intern","locations":["San Francisco, CA"],"type":"summer_internship","role":"internship","countries":["US"],"level":"intern"}
+{"title":"Data Science Intern","locations":["US, TX, Austin"],"countries":["US"],"level":"intern"}
+{"title":"Software Engineer Intern","locations":["Bengaluru, India"],"countries":["IN"],"level":"intern"}
+{"title":"Research Intern","locations":["Zurich, Switzerland"],"countries":["CH"],"level":"intern"}
+{"title":"Hardware Engineering Intern","locations":["Cupertino, California"],"countries":["US"]}
+{"title":"Graduate Analyst","locations":["Cambridge, MA"],"countries":["US"]}
+{"title":"Graduate Analyst","locations":["Cambridge"],"countries":["GB"]}
+{"title":"Graduate Engineer","locations":["Perth, Western Australia"],"countries":["AU"]}
+{"title":"Analyst Intern","locations":["Warsaw"],"countries":["PL"]}
+{"title":"Software Engineer Intern","locations":["Lisbon"],"countries":["PT"]}
+{"title":"Graduate Trader","locations":["Amsterdam"],"countries":["NL"]}
+{"title":"Engineering Intern","locations":["Munich"],"countries":["DE"]}
+{"title":"Engineering Intern","locations":["Kraków"],"countries":["PL"]}
+{"title":"Engineering Intern","locations":["Shenzhen"],"countries":["CN"]}
+{"title":"Engineering Intern","locations":["Remote"],"countries":[]}
+{"title":"Engineering Intern","locations":["Hybrid"],"countries":[]}
+{"title":"Engineering Intern","locations":["Stuttgart"],"countries":["DE"]}
+{"title":"Engineering Intern","locations":["Eindhoven"],"countries":["NL"]}
+{"title":"Engineering Intern","locations":["Hsinchu"],"countries":["TW"]}
+{"title":"Engineering Intern","locations":["Istanbul"],"countries":["TR"]}
+{"title":"Engineering Intern","locations":["Cork"],"countries":["IE"]}
+{"title":"Engineering Intern","locations":["Kyoto"],"countries":["JP"]}
+{"title":"Engineering Intern","locations":["Toulouse"],"countries":["FR"]}
+{"title":"Engineering Intern","locations":["Nice"],"countries":["FR"]}
+{"title":"Engineering Intern","locations":["Basel"],"countries":["CH"]}
+{"title":"Engineering Intern","locations":["Central London"],"countries":["GB"]}
+{"title":"Engineering Intern","locations":["University Campus"],"countries":[]}
+{"title":"Engineering Intern","locations":["APAC"],"countries":[]}
+{"title":"Engineering Intern","locations":["Multiple Locations"],"countries":[]}
+{"title":"Engineering Intern","locations":["Santa Clara"],"countries":["US"]}
+{"title":"Engineering Intern","locations":["Sophia Antipolis"],"countries":["FR"],"known":"business park, not in the city table"}

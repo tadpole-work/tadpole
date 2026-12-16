@@ -115,7 +115,7 @@ func TestSearchPagesAndMarksContentUntrusted(t *testing.T) {
 	if len(page.Jobs) != 1 || page.NextCursor != "" {
 		t.Fatalf("second page: %+v", page)
 	}
-	if res := f.call(t, "search_jobs", map[string]any{"location": "atlantis"}, nil); !res.IsError ||
+	if res := f.call(t, "search_jobs", map[string]any{"location": "narnia"}, nil); !res.IsError ||
 		!strings.Contains(errorText(res), "unknown location") {
 		t.Fatalf("unknown location should explain itself: %s", errorText(res))
 	}

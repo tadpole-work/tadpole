@@ -1,9 +1,14 @@
 package normalize
 
 import (
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	_ "embed"
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 )
 
 type Locations struct {
@@ -78,6 +83,7 @@ var extraPlaces = func() map[string]string {
 		"texas", "utah", "vermont", "virginia", "west virginia", "wisconsin", "wyoming", "district of columbia",
 		"mclean", "honolulu", "salt lake city", "phoenix", "san diego", "portland", "minneapolis", "detroit",
 		"columbus", "raleigh", "nashville", "charlotte", "irvine", "new york metro", "bay area", "sf bay",
+		"santa clara", "cupertino", "redmond", "kirkland", "boulder", "hillsboro", "folsom", "san antonio", "st louis",
 	} {
 		m[s] = "US"
 	}
@@ -221,6 +227,7 @@ func parseOneLocation(s string) oneLocation {
 	saysGB := false
 	qualifiedAbroad := false
 	hasCanada := strings.Contains(strings.ToLower(s), "canada")
+	var unknown []string
 	for _, tok := range splitLocation.Split(s, -1) {
 		tok = strings.TrimSpace(tok)
 		if tok == "" {
@@ -254,6 +261,7 @@ func parseOneLocation(s string) oneLocation {
 		}
 		p, ok := gazetteer[key]
 		if !ok {
+			unknown = append(unknown, key)
 			continue
 		}
 		_, isCountryName := countryAliases[key]
@@ -275,5 +283,38 @@ func parseOneLocation(s string) oneLocation {
 			out.countries["GB"] = true
 		}
 	}
+	if len(out.countries) == 0 {
+		for _, key := range unknown {
+			if cc, ok := worldCities()[key]; ok {
+				out.ids[strings.ToLower(cc)] = true
+				out.countries[cc] = true
+			}
+		}
+	}
 	return out
 }
+
+//go:embed cities.tsv.gz
+var citiesTSV []byte
+
+var notPlaces = map[string]bool{"apac": true, "central": true, "metro": true, "university": true, "campus": true,
+	"office": true, "remote": true, "hybrid": true, "global": true, "field": true, "home": true}
+
+var worldCities = sync.OnceValue(func() map[string]string {
+	zr, err := gzip.NewReader(bytes.NewReader(citiesTSV))
+	if err != nil {
+		panic(err)
+	}
+	out := map[string]string{}
+	lines := bufio.NewScanner(zr)
+	for lines.Scan() {
+		name, cc, ok := strings.Cut(lines.Text(), "\t")
+		if ok && len([]rune(name)) >= 4 && !notPlaces[name] {
+			out[name] = cc
+		}
+	}
+	if err := lines.Err(); err != nil {
+		panic(err)
+	}
+	return out
+})

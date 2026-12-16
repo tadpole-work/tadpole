@@ -32,7 +32,7 @@ func TestParseLocations(t *testing.T) {
 		{[]string{"United Kingdom Locations"}, []string{"gb"}, []string{"GB"}, false},
 		{[]string{"Sydney Or Melbourne"}, []string{"au"}, []string{"AU"}, false},
 		{[]string{"Reykjavík, Reykjavík, Iceland"}, []string{"is"}, []string{"IS"}, false},
-		{[]string{"Atlantis"}, []string{}, []string{}, false},
+		{[]string{"Narnia"}, []string{}, []string{}, false},
 	}
 	for _, c := range cases {
 		got := ParseLocations(c.in)

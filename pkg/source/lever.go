@@ -21,6 +21,7 @@ type leverPosting struct {
 	ApplyURL      string `json:"applyUrl"`
 	CreatedAt     int64  `json:"createdAt"`
 	WorkplaceType string `json:"workplaceType"`
+	Country       string `json:"country"`
 	Description   string `json:"description"`
 	Additional    string `json:"additional"`
 	Lists         []struct {
@@ -70,6 +71,7 @@ func (l Lever) Fetch(ctx context.Context, slug, etag string) (Result, error) {
 				HTML:          desc.String(),
 				PostedAt:      posted,
 				SalaryText:    p.SalaryDescription,
+				Country:       strings.ToUpper(p.Country),
 			})
 		}
 		return jobs, nil

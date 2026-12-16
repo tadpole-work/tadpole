@@ -30,6 +30,11 @@ func TestTag(t *testing.T) {
 			role: RoleInsight, years: []string{YearFirst, YearSecond}, sponsorship: SponsorUnknown,
 		},
 		{
+			name:    "new college grad year means final years only",
+			posting: Posting{Title: "PCB Design Engineer - New College Grad 2027", OpportunityType: "graduate_scheme"},
+			role:    RoleGradScheme, years: []string{YearFinal}, sponsorship: SponsorUnknown,
+		},
+		{
 			name: "summer internship with a graduation year",
 			posting: Posting{Title: "Software Engineering Summer Intern 2027", OpportunityType: "summer_internship",
 				Description: "You are graduating in 2028 with a degree in Computer Science. Visa sponsorship is available for this role."},

@@ -24,7 +24,8 @@ var rulesMostSpecificFirst = []rule{
 	{regexp.MustCompile(`(?i)\b(co-?op|work term)\b`), "coop", 1.0},
 	{regexp.MustCompile(`(?i)\b(degree |higher )?apprentice(ship)?s?\b`), "apprenticeship", 1.0},
 	{regexp.MustCompile(`(?i)\b(graduate (scheme|programme|program)|grad scheme)\b`), "graduate_scheme", 1.0},
-	{regexp.MustCompile(`(?i)\b(new grad(uate)?|university grad(uate)?|early careers?)\b`), "graduate_scheme", 0.9},
+	{regexp.MustCompile(`(?i)\b((new|recent) (college |university )?grad(uate)?s?|(university|college) grad(uate)?s?|ncg|early careers?)\b`), "graduate_scheme", 0.9},
+	{regexp.MustCompile(`(?i)\b(grad(uate)?s?( class)?( of)? 20\d\d|20\d\d (new |college |university )?grad(uate)?s?|class of 20\d\d)\b`), "graduate_scheme", 0.9},
 	{regexp.MustCompile(`(?i)\b(graduate|grad)\b[\w\s]{0,25}?\b(analyst|engineer|developer|researcher|designer|trader|quant)`), "graduate_scheme", 0.9},
 	{regexp.MustCompile(`(?i)(,|-|–)\s*graduate\s*$`), "graduate_scheme", 0.9},
 	{regexp.MustCompile(`(?i)\bintern(ship)?s?\b`), "summer_internship", 0.8},
@@ -46,10 +47,12 @@ var descriptionRules = []rule{
 
 var recruiting = regexp.MustCompile(`(?i)\brecruit(er|ers|ing|ment)?\b|\bsourc(er|ers|ing)\b|\btalent acquisition\b`)
 
+var earlyCareersStaff = regexp.MustCompile(`(?i)\b((early careers?|campus|emerging talent|internships?)( (programs?|programmes?|relations|recruit\w*|talent|hiring|engagement|outreach))?|(graduate|university|student|intern|apprenticeship) (programs?|programmes?|relations|recruit\w*|talent|hiring|engagement|outreach)) (coordinator|manager|lead|partner|specialist|advisor|adviser|officer|director|administrator)\b|\b(head|director|manager|lead) (of|for) (early careers?|graduates?|campus|university|interns?|internships?|emerging talent|students?|apprenticeships?)\b`)
+
 var seniority = regexp.MustCompile(`(?i)\b(senior|sr\.?|lead|principal|staff|manager|head of|director)\b`)
 
 func Classify(title, description string) Classification {
-	if recruiting.MatchString(title) {
+	if recruiting.MatchString(title) || earlyCareersStaff.MatchString(title) {
 		return Classification{"not_early_careers", 0.9}
 	}
 	if r, ok := firstMatch(rulesMostSpecificFirst, title); ok {

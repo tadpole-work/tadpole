@@ -41,6 +41,7 @@ type Item struct {
 	Salary    *store.Salary
 	FirstSeen time.Time
 	Also      []string
+	Features  map[string]float64
 }
 
 type Digest struct {

@@ -34,6 +34,7 @@ type Profile struct {
 	SalaryCurrency   string             `json:"salaryCurrency,omitempty"`
 	BlockedCompanies []string           `json:"blockedCompanies,omitempty"`
 	InterestMatch    map[string]float64 `json:"-"`
+	TasteMatch       map[string]float64 `json:"-"`
 }
 
 type Feedback struct {
@@ -44,10 +45,11 @@ type Feedback struct {
 }
 
 type Scored struct {
-	Job     store.JobSummary
-	Score   float64
-	Reasons []string
-	Also    []string
+	Job      store.JobSummary
+	Score    float64
+	Reasons  []string
+	Also     []string
+	Features map[string]float64
 }
 
 type Ranker interface {
@@ -55,18 +57,38 @@ type Ranker interface {
 }
 
 const (
-	keywordInTitle    = 2.0
-	keywordInSnippet  = 0.5
-	preferredRole     = 1.5
-	locationMatch     = 1.0
-	closingSoonBoost  = 1.0
-	freshBoost        = 2.0
-	interestWeight    = 3.0
+	FeatureKeywordInTitle   = "keyword_title"
+	FeatureKeywordInSnippet = "keyword_snippet"
+	FeatureInterest         = "interest"
+	FeatureTaste            = "taste"
+	FeatureTopRole          = "top_role"
+	FeatureLocation         = "location"
+	FeatureClosingSoon      = "closing_soon"
+	FeatureFresh            = "fresh"
+	FeatureLikedCompany     = "liked_company"
+	FeatureDislikedCompany  = "disliked_company"
+	FeatureLikedTitle       = "liked_title"
+	FeatureDislikedTitle    = "disliked_title"
+)
+
+var Weights = map[string]float64{
+	FeatureKeywordInTitle:   2.0,
+	FeatureKeywordInSnippet: 0.5,
+	FeatureInterest:         3.0,
+	FeatureTaste:            2.0,
+	FeatureTopRole:          1.5,
+	FeatureLocation:         1.0,
+	FeatureClosingSoon:      1.0,
+	FeatureFresh:            2.0,
+	FeatureLikedCompany:     0.5,
+	FeatureDislikedCompany:  -0.75,
+	FeatureLikedTitle:       1.0,
+	FeatureDislikedTitle:    -2.0,
+}
+
+const (
 	strongInterest    = 0.8
-	dislikedCompany   = -0.75
-	dislikedTitle     = -2.0
-	likedCompany      = 0.5
-	likedTitle        = 1.0
+	strongTaste       = 0.9
 	similarTitleRatio = 0.5
 	closingSoonWindow = 7 * 24 * time.Hour
 	newWindow         = 48 * time.Hour
@@ -139,7 +161,7 @@ func inPlace(p Profile, j store.JobSummary) bool {
 		return true
 	}
 	if len(j.CountryCodes) == 0 && j.WorkMode != "remote" {
-		return true
+		return p.Path == PathGeneral
 	}
 	if j.WorkMode != "remote" || !p.Remote {
 		return overlaps(p.Countries, j.CountryCodes)
@@ -165,10 +187,13 @@ func belowSalary(p Profile, j store.JobSummary) bool {
 }
 
 func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Scored {
-	s := Scored{Job: j}
-	add := func(points float64, reason string) {
-		s.Score += points
-		if points > 0 {
+	s := Scored{Job: j, Features: map[string]float64{}}
+	add := func(feature string, value float64, reason string) {
+		if value == 0 {
+			return
+		}
+		s.Features[feature] += value
+		if reason != "" {
 			s.Reasons = append(s.Reasons, reason)
 		}
 	}
@@ -178,63 +203,73 @@ func score(p Profile, history []Feedback, j store.JobSummary, now time.Time) Sco
 		switch {
 		case k == "":
 		case containsWord(title, k):
-			add(keywordInTitle, "title mentions "+k)
+			add(FeatureKeywordInTitle, 1, "title mentions "+k)
 		case containsWord(snippet, k):
-			add(keywordInSnippet, "mentions "+k)
+			add(FeatureKeywordInSnippet, 1, "mentions "+k)
 		}
 	}
 	if m := p.InterestMatch[j.ID]; m >= strongInterest {
-		add(interestWeight*m, "matches your interests")
+		add(FeatureInterest, m, "matches your interests")
 	} else {
-		s.Score += interestWeight * m
+		add(FeatureInterest, m, "")
+	}
+	if m, ok := p.TasteMatch[j.ID]; ok {
+		reason := ""
+		if m >= strongTaste {
+			reason = "like roles you saved"
+		}
+		add(FeatureTaste, 2*m-1, reason)
 	}
 	if len(p.RoleTypes) > 0 && p.RoleTypes[0] == j.RoleType {
-		add(preferredRole, "your top role type")
+		add(FeatureTopRole, 1, "your top role type")
 	}
 	if loc, ok := matchLocation(p.Locations, j.Locations); ok {
-		add(locationMatch, "in "+loc)
+		add(FeatureLocation, 1, "in "+loc)
 	}
 	if j.ClosesAt != nil && j.ClosesAt.After(now) && j.ClosesAt.Sub(now) <= closingSoonWindow {
-		add(closingSoonBoost, "closes soon")
+		add(FeatureClosingSoon, 1, "closes soon")
 	}
 	if age := max(now.Sub(j.OpenedAt()), 0); age < freshHorizon {
 		reason := "recent"
 		if age <= newWindow {
 			reason = "new"
 		}
-		add(freshBoost*(1-float64(age)/float64(freshHorizon)), reason)
+		add(FeatureFresh, 1-float64(age)/float64(freshHorizon), reason)
 	}
 	applyFeedback(history, j, add)
+	for f, v := range s.Features {
+		s.Score += Weights[f] * v
+	}
 	return s
 }
 
-func applyFeedback(history []Feedback, j store.JobSummary, add func(float64, string)) {
+func applyFeedback(history []Feedback, j store.JobSummary, add func(string, float64, string)) {
 	words := titleWords(j.Title)
-	var companyDelta, titleDelta float64
+	var likedCompany, dislikedCompany, likedTitle, dislikedTitle bool
 	for _, f := range history {
 		if f.JobID == j.ID {
 			continue
 		}
 		liked := f.Action == notify.ActionSave || f.Action == notify.ActionApplied
+		disliked := f.Action == notify.ActionNotForMe
 		similar := overlap(words, titleWords(f.Title)) >= similarTitleRatio
-		switch {
-		case f.Action == notify.ActionNotForMe && f.CompanyID == j.CompanyID:
-			companyDelta = min(companyDelta, dislikedCompany)
-		case liked && f.CompanyID == j.CompanyID:
-			companyDelta = max(companyDelta, likedCompany)
-		}
-		switch {
-		case f.Action == notify.ActionNotForMe && similar:
-			titleDelta = min(titleDelta, dislikedTitle)
-		case liked && similar:
-			titleDelta = max(titleDelta, likedTitle)
-		}
+		sameCompany := f.CompanyID == j.CompanyID
+		dislikedCompany = dislikedCompany || disliked && sameCompany
+		likedCompany = likedCompany || liked && sameCompany
+		dislikedTitle = dislikedTitle || disliked && similar
+		likedTitle = likedTitle || liked && similar
 	}
-	if companyDelta != 0 {
-		add(companyDelta, "an employer you liked")
+	switch {
+	case dislikedCompany:
+		add(FeatureDislikedCompany, 1, "")
+	case likedCompany:
+		add(FeatureLikedCompany, 1, "an employer you liked")
 	}
-	if titleDelta != 0 {
-		add(titleDelta, "similar to roles you liked")
+	switch {
+	case dislikedTitle:
+		add(FeatureDislikedTitle, 1, "")
+	case likedTitle:
+		add(FeatureLikedTitle, 1, "similar to roles you liked")
 	}
 }
 

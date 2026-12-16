@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"slices"
 	"sync"
 	"time"
@@ -163,4 +164,29 @@ func (s *Store) Similarities(ctx context.Context, model string, query []byte, jo
 		}
 	}
 	return out, nil
+}
+
+func (s *Store) JobVectors(ctx context.Context, model string, jobIDs []string) (map[string][]byte, error) {
+	if len(jobIDs) == 0 {
+		return nil, nil
+	}
+	ids, err := json.Marshal(jobIDs)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.read.QueryContext(ctx, `SELECT job_id, vec FROM job_vectors WHERE model = ? AND job_id IN (`+jsonValues(s.pg, "?")+`)`, model, string(ids))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := make(map[string][]byte, len(jobIDs))
+	for rows.Next() {
+		var id string
+		var vec []byte
+		if err := rows.Scan(&id, &vec); err != nil {
+			return nil, err
+		}
+		out[id] = vec
+	}
+	return out, rows.Err()
 }
