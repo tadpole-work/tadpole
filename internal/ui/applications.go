@@ -15,11 +15,6 @@ import (
 
 var artifactFiles = []string{"before.png", "after.png", "failed.png"}
 
-const (
-	waitingGroup = "Waiting for your approval"
-	unknownGroup = "Did these reach the employer?"
-)
-
 type appRow struct {
 	Key, Label, Kind, Value string
 	Required, Consent       bool
@@ -28,61 +23,21 @@ type appRow struct {
 
 type appView struct {
 	store.Application
-	Rows        []appRow
+	Consents    []appRow
+	Drafted     []appRow
+	Autofilled  []appRow
 	Reviewable  bool
 	Uncertain   bool
 	Screenshots []string
 }
 
-type appGroup struct {
-	Title string
-	Apps  []appView
-}
-
-type summaryTile struct {
-	Label string
-	Count int
-	Note  string
-}
-
 type applicationsData struct {
 	layout
-	Groups []appGroup
-	Tiles  []summaryTile
-	Any    bool
-	Error  string
-}
-
-func summarise(groups []appGroup) []summaryTile {
-	count := func(title string) int {
-		for _, g := range groups {
-			if g.Title == title {
-				return len(g.Apps)
-			}
-		}
-		return 0
-	}
-	var sent, interviewing, offers int
-	for _, g := range groups {
-		for _, a := range g.Apps {
-			switch a.Outcome {
-			case "offer":
-				offers++
-			case "interviewing":
-				interviewing++
-			}
-			if a.State == store.Submitted {
-				sent++
-			}
-		}
-	}
-	return []summaryTile{
-		{"Waiting for you", count(waitingGroup), "Nothing is sent until you approve"},
-		{"Needs a check", count(unknownGroup), "Confirm whether these were sent"},
-		{"Sent", sent, "Submitted in a visible browser"},
-		{"Interviewing", interviewing, "Marked by you or your agent"},
-		{"Offers", offers, "Marked by you or your agent"},
-	}
+	Review  []appView
+	Check   []appView
+	History []appView
+	Any     bool
+	Error   string
 }
 
 func (s *Server) viewApplication(a store.Application) appView {
@@ -95,7 +50,14 @@ func (s *Server) viewApplication(a store.Application) appView {
 			} else if !row.Consent {
 				row.Value = "(left blank)"
 			}
-			v.Rows = append(v.Rows, row)
+			switch f.Kind {
+			case apply.KindConsent:
+				v.Consents = append(v.Consents, row)
+			case apply.KindCustom:
+				v.Drafted = append(v.Drafted, row)
+			default:
+				v.Autofilled = append(v.Autofilled, row)
+			}
 		}
 	}
 	for _, name := range artifactFiles {
@@ -108,30 +70,25 @@ func (s *Server) viewApplication(a store.Application) appView {
 
 func (s *Server) applicationsPage(w http.ResponseWriter, r *http.Request) {
 	d := applicationsData{layout: s.layout(r.Context(), "Applications", "applications")}
-	groups := []struct {
-		title  string
+	buckets := []struct {
+		into   *[]appView
 		states []store.AppState
 	}{
-		{waitingGroup, []store.AppState{store.AwaitingApproval}},
-		{unknownGroup, []store.AppState{store.Unknown}},
-		{"Needs you", []store.AppState{store.NeedsHuman, store.FormChanged, store.Draft}},
-		{"Sending", []store.AppState{store.Approved, store.Submitting}},
-		{"History", []store.AppState{store.Submitted, store.Failed, store.Discarded}},
+		{&d.Review, []store.AppState{store.AwaitingApproval}},
+		{&d.Check, []store.AppState{store.Unknown, store.NeedsHuman, store.FormChanged}},
+		{&d.History, []store.AppState{store.Approved, store.Submitting, store.Submitted, store.Failed, store.Discarded, store.Draft}},
 	}
-	for _, g := range groups {
-		apps, err := s.Store.ListApplications(r.Context(), g.states, 100)
+	for _, b := range buckets {
+		apps, err := s.Store.ListApplications(r.Context(), b.states, 100)
 		if err != nil {
 			d.Error = err.Error()
 			break
 		}
-		group := appGroup{Title: g.title}
 		for _, a := range apps {
-			group.Apps = append(group.Apps, s.viewApplication(a))
+			*b.into = append(*b.into, s.viewApplication(a))
 		}
 		d.Any = d.Any || len(apps) > 0
-		d.Groups = append(d.Groups, group)
 	}
-	d.Tiles = summarise(d.Groups)
 	s.render(w, "applications", "layout", d)
 }
 

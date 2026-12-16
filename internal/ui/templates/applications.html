@@ -2,40 +2,52 @@
 <div class="page-header">
 <div>
 <h1>Applications</h1>
-<p class="page-note">Nothing is sent until you approve it here. Approved applications are sent one at a time in a visible Chrome window, up to {{.DailyCap}} a day.</p>
+<p class="page-note">Review each answer and approve. Nothing is sent until you do.</p>
 </div>
 </div>
-{{if not .WorkerOn}}<p class="warning">The sender is off: start it with <code>tadpole apply run</code>.</p>{{end}}
+{{if not .WorkerOn}}<p class="warning">The sender is off. Start it with <code>tadpole apply run</code>.</p>{{end}}
 {{if .Error}}<div class="error">{{.Error}}</div>{{end}}
-{{if .Any}}
-<div class="tiles">
-{{range .Tiles}}<div class="tile"><span class="tile-label">{{.Label}}</span><span class="tile-count">{{.Count}}</span><span class="tile-note">{{.Note}}</span></div>{{end}}
-</div>
-{{end}}
-<div id="applications" class="stack">
-{{range .Groups}}
-{{if .Apps}}
+
+{{if .Review}}
 <section class="group">
-<h2>{{.Title}}</h2>
+<h2>Waiting for you<span class="count">{{len .Review}}</span></h2>
 <div class="group-list">
-{{range .Apps}}{{template "application" .}}{{end}}
+{{range .Review}}{{template "approval" .}}{{end}}
 </div>
 </section>
 {{end}}
+
+{{if .Check}}
+<section class="group">
+<h2>Needs a check<span class="count">{{len .Check}}</span></h2>
+<div class="group-list">
+{{range .Check}}{{template "app-row" .}}{{end}}
+</div>
+</section>
 {{end}}
+
+{{if .History}}
+<details class="group history"{{if and (not .Review) (not .Check)}} open{{end}}>
+<summary><span class="group-title">History</span><span class="muted">{{len .History}} sent, approved or discarded</span></summary>
+<div class="group-list">
+{{range .History}}{{template "app-row" .}}{{end}}
+</div>
+</details>
+{{end}}
+
 {{if not .Any}}
 <div class="empty empty-boxed">
 {{template "mascot" "idle"}}
 <h3>No applications yet.</h3>
-<p>Ask your agent to prepare one with <code>prepare_application</code>, or run <code>tadpole apply prepare</code>. It waits here, showing every answer, until you approve it.</p>
+<p>Ask your agent to prepare one, or run <code>tadpole apply prepare</code>.</p>
 <a class="button" data-tone="secondary" href="/">Browse jobs</a>
 </div>
 {{end}}
-</div>
 {{end}}
 
-{{define "application"}}
-{{if .Reviewable}}
+{{define "application"}}{{if .Reviewable}}{{template "approval" .}}{{else}}{{template "app-row" .}}{{end}}{{end}}
+
+{{define "approval"}}
 <section class="approval" id="app-{{.ID}}">
 <header>
 <div class="approval-title">
@@ -46,26 +58,53 @@
 </header>
 {{if .Detail}}<p class="approval-detail">{{.Detail}}</p>{{end}}
 <form hx-post="/applications/{{.ID}}/approve" hx-target="#app-{{.ID}}" hx-swap="outerHTML">
-{{range .Rows}}
-<div class="field" data-kind="{{if .Consent}}legal{{else}}filled{{end}}">
-<div class="question"><span>{{.Label}}{{if .Required}} *{{end}}</span><span class="source">{{label .Kind}}</span></div>
-{{if .Consent}}
-<div class="legal"><span class="yours">Yours to answer</span><label class="select"><span class="sr-only">{{.Label}}</span><select name="consent:{{.Key}}" {{if .Required}}required{{end}}><option value="">Choose…</option>{{range .Options}}<option>{{.}}</option>{{end}}</select></label><span class="legal-note">tadpole never fills legal agreements.</span></div>
-{{else}}
+
+{{if .Consents}}
+<div class="section section-legal">
+<p class="section-head"><strong>Needs your answer</strong> <span>Legal agreements, never auto-filled.</span></p>
+{{range .Consents}}
+<div class="field" data-kind="legal">
+<div class="question"><span>{{.Label}}{{if .Required}} *{{end}}</span></div>
+<label class="select"><span class="sr-only">{{.Label}}</span><select name="consent:{{.Key}}" {{if .Required}}required{{end}}><option value="">Choose…</option>{{range .Options}}<option>{{.}}</option>{{end}}</select></label>
+</div>
+{{end}}
+</div>
+{{end}}
+
+{{if .Drafted}}
+<div class="section">
+<p class="section-head"><strong>Answers drafted for you</strong> <span>From your CV. Edit on the form if needed.</span></p>
+{{range .Drafted}}
+<div class="field">
+<div class="question"><span>{{.Label}}{{if .Required}} *{{end}}</span></div>
 <p class="answer">{{.Value}}</p>
+</div>
 {{end}}
 </div>
 {{end}}
+
+{{if .Autofilled}}
+<details class="section autofill">
+<summary>{{len .Autofilled}} fields filled from your CV</summary>
+{{range .Autofilled}}
+<div class="field">
+<div class="question"><span>{{.Label}}{{if .Required}} *{{end}}</span><span class="source">{{label .Kind}}</span></div>
+<p class="answer">{{.Value}}</p>
+</div>
+{{end}}
+</details>
+{{end}}
+
 <footer>
-<p class="note">Sends in a visible Chrome window on this machine. If a CAPTCHA appears, tadpole waits for you.</p>
-<div class="actions">
-<button type="button" class="button" data-tone="danger" hx-post="/applications/{{.ID}}/discard" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Discard</button>
 <button type="submit" class="button" data-tone="primary">Approve and send</button>
-</div>
+<button type="button" class="button" data-tone="ghost" data-size="sm" hx-post="/applications/{{.ID}}/discard" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Discard</button>
+<p class="note">Sends in a visible Chrome window on this machine.</p>
 </footer>
 </form>
 </section>
-{{else}}
+{{end}}
+
+{{define "app-row"}}
 <article class="app-row" id="app-{{.ID}}">
 <div class="app-row-main">
 <p class="app-row-title"><strong>{{.Title}}</strong> <span>{{.Company}}</span></p>
@@ -82,5 +121,4 @@
 </div>
 {{end}}
 </article>
-{{end}}
 {{end}}

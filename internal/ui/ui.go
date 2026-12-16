@@ -318,7 +318,7 @@ func (s *Server) addCompany(w http.ResponseWriter, r *http.Request) {
 		case added == 0:
 			d.Message = fmt.Sprintf("%s (%s) is already tracked.", found.BoardSlug, found.ATS)
 		default:
-			d.Message = fmt.Sprintf("Added %s: %s board with %d open postings. Crawl it from the Crawls page.", name, found.ATS, found.Jobs)
+			d.Message = fmt.Sprintf("Added %s: %s board, %d open postings.", name, found.ATS, found.Jobs)
 		}
 	}
 	s.render(w, "companies", "companies", s.companies(r.Context(), d))
