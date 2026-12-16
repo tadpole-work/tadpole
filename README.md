@@ -104,9 +104,9 @@ Opens a page on your computer with your jobs, applications and employers. You ap
 
 ## The paid feed
 
-The free app does everything above. A one-time lifetime license from [tadpole.work](https://tadpole.work) adds:
+The free app does everything above. A license from [tadpole.work](https://tadpole.work) adds:
 
-- a large list of employers checked around the clock, so your jobs stay fresh without tadpole running
+- a large list of employers checked 24/7, so your jobs stay fresh without tadpole running
 - job history, such as when a role first appeared and which jobs have closed
 - smarter search, so "SWE" finds "Software Engineer"
 
