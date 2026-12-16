@@ -15,7 +15,8 @@ func TestCommunitySeedsParse(t *testing.T) {
 	}
 	for _, s := range got {
 		switch s.ATS {
-		case "greenhouse", "lever", "ashby", "workday":
+		case "greenhouse", "lever", "ashby", "workday",
+			"workable", "smartrecruiters", "teamtailor", "recruitee", "personio":
 		default:
 			t.Errorf("%s uses unsupported ats %q", s.Name, s.ATS)
 		}
