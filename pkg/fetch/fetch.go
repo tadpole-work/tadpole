@@ -29,8 +29,9 @@ type Response struct {
 }
 
 type Client struct {
-	HTTP    *http.Client
-	Backoff time.Duration
+	HTTP      *http.Client
+	Backoff   time.Duration
+	UserAgent string
 }
 
 func New() *Client {
@@ -57,6 +58,15 @@ func (c *Client) GetPage(ctx context.Context, url string) (Response, error) {
 	return c.do(req)
 }
 
+func (c *Client) GetText(ctx context.Context, url string) (Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return Response{}, err
+	}
+	req.Header.Set("Accept", "text/plain,*/*;q=0.8")
+	return c.do(req)
+}
+
 func (c *Client) PostJSON(ctx context.Context, url string, body []byte) (Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
@@ -67,7 +77,11 @@ func (c *Client) PostJSON(ctx context.Context, url string, body []byte) (Respons
 }
 
 func (c *Client) do(req *http.Request) (Response, error) {
-	req.Header.Set("User-Agent", UserAgent)
+	ua := c.UserAgent
+	if ua == "" {
+		ua = UserAgent
+	}
+	req.Header.Set("User-Agent", ua)
 	if req.Header.Get("Accept") == "" {
 		req.Header.Set("Accept", "application/json")
 	}

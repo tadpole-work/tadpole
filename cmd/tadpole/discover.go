@@ -28,7 +28,7 @@ func runDiscover(ctx context.Context, e *env, args []string) error {
 	if err != nil {
 		return err
 	}
-	found, err := discover.Discover(ctx, crawl.NewSources(cfg), positional[0])
+	found, err := discover.DiscoverWith(ctx, crawl.NewSources(cfg), crawl.WorkdayClient(cfg), positional[0])
 	if errors.Is(err, discover.ErrNotFound) {
 		return fmt.Errorf("%w; tadpole supports Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, Teamtailor, Recruitee and Personio boards", err)
 	}

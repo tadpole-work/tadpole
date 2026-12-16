@@ -49,7 +49,16 @@ func sources(c config.Crawl, limiter *ratelimit.HostLimiter, wantDetail func(tit
 		}
 		return limiter.Wait(ctx, host)
 	}
-	return source.NewRegistry(fetch.NewPublic(), workdayWait, wantDetail)
+	return source.NewRegistryWithWorkday(fetch.NewPublic(), WorkdayClient(c), workdayWait, wantDetail)
+}
+
+var NewWorkdayClient = func(c config.Crawl) *fetch.Client { return fetch.NewPublic() }
+
+func WorkdayClient(c config.Crawl) *fetch.Client {
+	if NewWorkdayClient == nil {
+		return fetch.NewPublic()
+	}
+	return NewWorkdayClient(c)
 }
 
 func isEarlyCareers(title, _ string) bool {
