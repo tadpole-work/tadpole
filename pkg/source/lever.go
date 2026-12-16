@@ -49,7 +49,11 @@ func (l Lever) Fetch(ctx context.Context, slug, etag string) (Result, error) {
 			var desc strings.Builder
 			desc.WriteString(p.Description)
 			for _, list := range p.Lists {
-				desc.WriteString("<h3>" + list.Text + "</h3><ul>" + list.Content + "</ul>")
+				desc.WriteString("<h3>")
+				desc.WriteString(list.Text)
+				desc.WriteString("</h3><ul>")
+				desc.WriteString(list.Content)
+				desc.WriteString("</ul>")
 			}
 			desc.WriteString(p.Additional)
 

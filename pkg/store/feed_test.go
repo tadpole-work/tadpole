@@ -37,6 +37,9 @@ func openJobs(t *testing.T, s *Store) map[string]string {
 		}
 		out[id] = hash
 	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
 	return out
 }
 
