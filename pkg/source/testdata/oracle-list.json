@@ -1,0 +1,486 @@
+{
+  "items" : [ {
+    "SearchId" : 1,
+    "Keyword" : null,
+    "CorrectedKeyword" : null,
+    "UseExactKeywordFlag" : false,
+    "SuggestedKeyword" : null,
+    "ExecuteSpellCheckFlag" : true,
+    "Location" : null,
+    "LocationId" : null,
+    "Radius" : 0,
+    "RadiusUnit" : "MI",
+    "SelectedTitlesFacet" : null,
+    "SelectedCategoriesFacet" : null,
+    "SelectedPostingDatesFacet" : null,
+    "SelectedLocationsFacet" : null,
+    "LastSelectedFacet" : null,
+    "Facets" : "TITLES;LOCATIONS;LOCATION_LEVEL1;LOCATION_LEVEL2;LOCATION_LEVEL3;CATEGORIES;POSTING_DATES;WORK_LOCATIONS;FLEX_FIELDS;ORGANIZATIONS;WORKPLACE_TYPES",
+    "Offset" : 0,
+    "Limit" : 3,
+    "SortBy" : "POSTING_DATES_DESC",
+    "TotalJobsCount" : 3,
+    "Latitude" : null,
+    "Longitude" : null,
+    "SiteNumber" : "CX_45001",
+    "JobFamilyId" : null,
+    "PostingStartDate" : null,
+    "PostingEndDate" : null,
+    "SelectedWorkLocationsFacet" : null,
+    "RequisitionId" : null,
+    "CandidateNumber" : null,
+    "WorkLocationZipCode" : null,
+    "WorkLocationCountryCode" : null,
+    "SelectedFlexFieldsFacets" : null,
+    "OrganizationId" : null,
+    "SelectedOrganizationsFacet" : null,
+    "UserTargetFacetName" : null,
+    "UserTargetFacetInputTerm" : null,
+    "HotJobFlag" : null,
+    "WorkplaceType" : null,
+    "SelectedWorkplaceTypesFacet" : null,
+    "BotQRShortCode" : null,
+    "requisitionList" : [ {
+      "Id" : "333295",
+      "Title" : "Integrated Planning & Scheduling – Data Center Development",
+      "PostedDate" : "2026-12-16",
+      "PostingEndDate" : null,
+      "Language" : "US",
+      "PrimaryLocationCountry" : "US",
+      "GeographyId" : 100000000686051,
+      "HotJobFlag" : true,
+      "WorkplaceTypeCode" : null,
+      "JobFamily" : null,
+      "JobFunction" : null,
+      "WorkerType" : null,
+      "ContractType" : null,
+      "ManagerLevel" : null,
+      "JobSchedule" : null,
+      "JobShift" : null,
+      "JobType" : null,
+      "StudyLevel" : null,
+      "DomesticTravelRequired" : null,
+      "InternationalTravelRequired" : null,
+      "WorkDurationYears" : null,
+      "WorkDurationMonths" : null,
+      "WorkHours" : null,
+      "WorkDays" : null,
+      "LegalEmployer" : null,
+      "BusinessUnit" : null,
+      "Department" : null,
+      "Organization" : null,
+      "BusinessUnitId" : 300001096431127,
+      "LegalEmployerId" : 300000000482027,
+      "OrganizationId" : 300001902541887,
+      "MediaThumbURL" : "https://img.youtube.com/vi/BV0GMCITXg4/hqdefault.jpg",
+      "ShortDescriptionStr" : "Plans the construction of data centers by colocation providers, ensuring projects are completed on time, within budget, and to the highest quality standards.\n\nThis role requires close alignment with regional/site execution teams and frequent field engagement to validate progress, coordinate contractors/utilities, support recovery planning, and rapidly respond to evolving site conditions. **This role is based in the El Paso, TX/Las Cruces, NM area and requires one to live in the area. Relocation assistance available. Only apply if you currently live in this area or are able to relocate permanently to the area. **",
+      "PrimaryLocation" : "NM, United States",
+      "Distance" : 1.7973792E+12,
+      "TrendingFlag" : false,
+      "BeFirstToApplyFlag" : true,
+      "Relevancy" : 15,
+      "WorkplaceType" : "",
+      "ExternalQualificationsStr" : null,
+      "ExternalResponsibilitiesStr" : null,
+      "secondaryLocations" : [ {
+        "RequisitionLocationId" : 302965760406331,
+        "GeographyNodeId" : 100865088699822,
+        "GeographyId" : 300000000149325,
+        "Name" : "United States",
+        "CountryCode" : "US",
+        "Latitude" : 39.82844,
+        "Longitude" : -98.57939
+      } ]
+    }, {
+      "Id" : "338542",
+      "Title" : "Principal Core Infrastructure Engineer",
+      "PostedDate" : "2026-12-16",
+      "PostingEndDate" : null,
+      "Language" : "US",
+      "PrimaryLocationCountry" : "US",
+      "GeographyId" : 100000000726870,
+      "HotJobFlag" : true,
+      "WorkplaceTypeCode" : null,
+      "JobFamily" : null,
+      "JobFunction" : null,
+      "WorkerType" : null,
+      "ContractType" : null,
+      "ManagerLevel" : null,
+      "JobSchedule" : null,
+      "JobShift" : null,
+      "JobType" : null,
+      "StudyLevel" : null,
+      "DomesticTravelRequired" : null,
+      "InternationalTravelRequired" : null,
+      "WorkDurationYears" : null,
+      "WorkDurationMonths" : null,
+      "WorkHours" : null,
+      "WorkDays" : null,
+      "LegalEmployer" : null,
+      "BusinessUnit" : null,
+      "Department" : null,
+      "Organization" : null,
+      "BusinessUnitId" : 300001096431127,
+      "LegalEmployerId" : 300000000482027,
+      "OrganizationId" : 300001902541887,
+      "MediaThumbURL" : "https://img.youtube.com/vi/BV0GMCITXg4/hqdefault.jpg",
+      "ShortDescriptionStr" : "Oracle's Cloud Infrastructure team is building new File Storage Services that operate at high scale in a broadly distributed multi-tenant cloud environment. Our customers run their businesses on our cloud, and our mission is to provide them with best in class file storage capabilities in conjunction with other compute, storage, networking, database, security offerings",
+      "PrimaryLocation" : "Nashville, TN, United States",
+      "Distance" : 1.7973792E+12,
+      "TrendingFlag" : false,
+      "BeFirstToApplyFlag" : false,
+      "Relevancy" : 15,
+      "WorkplaceType" : "",
+      "ExternalQualificationsStr" : null,
+      "ExternalResponsibilitiesStr" : null,
+      "secondaryLocations" : [ {
+        "RequisitionLocationId" : 302967255474640,
+        "GeographyNodeId" : 100879842726355,
+        "GeographyId" : 300000000149325,
+        "Name" : "United States",
+        "CountryCode" : "US",
+        "Latitude" : 39.82844,
+        "Longitude" : -98.57939
+      } ]
+    }, {
+      "Id" : "342816",
+      "Title" : "Senior Core Infrastructure Engineer",
+      "PostedDate" : "2026-12-16",
+      "PostingEndDate" : null,
+      "Language" : "US",
+      "PrimaryLocationCountry" : "US",
+      "GeographyId" : 100000000726870,
+      "HotJobFlag" : true,
+      "WorkplaceTypeCode" : null,
+      "JobFamily" : null,
+      "JobFunction" : null,
+      "WorkerType" : null,
+      "ContractType" : null,
+      "ManagerLevel" : null,
+      "JobSchedule" : null,
+      "JobShift" : null,
+      "JobType" : null,
+      "StudyLevel" : null,
+      "DomesticTravelRequired" : null,
+      "InternationalTravelRequired" : null,
+      "WorkDurationYears" : null,
+      "WorkDurationMonths" : null,
+      "WorkHours" : null,
+      "WorkDays" : null,
+      "LegalEmployer" : null,
+      "BusinessUnit" : null,
+      "Department" : null,
+      "Organization" : null,
+      "BusinessUnitId" : 300001096431127,
+      "LegalEmployerId" : 300000000482027,
+      "OrganizationId" : 300001902541887,
+      "MediaThumbURL" : "https://img.youtube.com/vi/BV0GMCITXg4/hqdefault.jpg",
+      "ShortDescriptionStr" : "Join the OCI Networking Data Plane team to build the next generation of Oracle Cloud Infrastructure's networking platform.",
+      "PrimaryLocation" : "Nashville, TN, United States",
+      "Distance" : 1.7973792E+12,
+      "TrendingFlag" : false,
+      "BeFirstToApplyFlag" : false,
+      "Relevancy" : 15,
+      "WorkplaceType" : "",
+      "ExternalQualificationsStr" : null,
+      "ExternalResponsibilitiesStr" : null,
+      "secondaryLocations" : [ {
+        "RequisitionLocationId" : 302969620959436,
+        "GeographyNodeId" : 100879842726355,
+        "GeographyId" : 300000000149325,
+        "Name" : "United States",
+        "CountryCode" : "US",
+        "Latitude" : 39.82844,
+        "Longitude" : -98.57939
+      } ]
+    } ],
+    "categoriesFacet" : [ {
+      "Id" : 302958497961752,
+      "Name" : "Product and Research",
+      "TotalCount" : 1473
+    }, {
+      "Id" : 302958497961746,
+      "Name" : "Technology Operations",
+      "TotalCount" : 366
+    }, {
+      "Id" : 300000001917338,
+      "Name" : "Consulting",
+      "TotalCount" : 311
+    }, {
+      "Id" : 302958537548247,
+      "Name" : "Services and Support",
+      "TotalCount" : 245
+    }, {
+      "Id" : 300000001917336,
+      "Name" : "Business practice and Operations",
+      "TotalCount" : 199
+    }, {
+      "Id" : 300000001917358,
+      "Name" : "Sales",
+      "TotalCount" : 158
+    }, {
+      "Id" : 300000001917350,
+      "Name" : "Manufacturing and Distribution",
+      "TotalCount" : 103
+    }, {
+      "Id" : 300000001917342,
+      "Name" : "Finance",
+      "TotalCount" : 97
+    }, {
+      "Id" : 300000001917354,
+      "Name" : "Pre Sales",
+      "TotalCount" : 88
+    }, {
+      "Id" : 300000001559315,
+      "Name" : "All Roles",
+      "TotalCount" : 70
+    }, {
+      "Id" : 300000001917356,
+      "Name" : "Product Development",
+      "TotalCount" : 68
+    }, {
+      "Id" : 300000001917352,
+      "Name" : "Marketing",
+      "TotalCount" : 41
+    }, {
+      "Id" : 300000001917340,
+      "Name" : "Facilities",
+      "TotalCount" : 25
+    }, {
+      "Id" : 300000001917360,
+      "Name" : "Support",
+      "TotalCount" : 14
+    }, {
+      "Id" : 300000001559313,
+      "Name" : "General Administration/Secretarial",
+      "TotalCount" : 11
+    }, {
+      "Id" : 300000001917344,
+      "Name" : "Human Resources",
+      "TotalCount" : 9
+    }, {
+      "Id" : 300000001917346,
+      "Name" : "Information Technology",
+      "TotalCount" : 9
+    }, {
+      "Id" : 300000001917348,
+      "Name" : "Legal",
+      "TotalCount" : 3
+    } ],
+    "locationsFacet" : [ {
+      "Id" : 300000000149325,
+      "Name" : "United States",
+      "TotalCount" : 2374
+    }, {
+      "Id" : 100000000686062,
+      "Name" : "TN, United States",
+      "TotalCount" : 1026
+    }, {
+      "Id" : 100000000726870,
+      "Name" : "Nashville, TN, United States",
+      "TotalCount" : 1023
+    }, {
+      "Id" : 300000000106947,
+      "Name" : "India",
+      "TotalCount" : 479
+    }, {
+      "Id" : 300001842984480,
+      "Name" : "KARNATAKA, India",
+      "TotalCount" : 389
+    }, {
+      "Id" : 300001842985425,
+      "Name" : "BENGALURU, KARNATAKA, India",
+      "TotalCount" : 388
+    }, {
+      "Id" : 100000000686063,
+      "Name" : "TX, United States",
+      "TotalCount" : 371
+    }, {
+      "Id" : 100000579040474,
+      "Name" : "CA, United States",
+      "TotalCount" : 287
+    }, {
+      "Id" : 100000000686067,
+      "Name" : "WA, United States",
+      "TotalCount" : 277
+    }, {
+      "Id" : 100000000731910,
+      "Name" : "Seattle, WA, United States",
+      "TotalCount" : 270
+    }, {
+      "Id" : 100000000729618,
+      "Name" : "Austin, TX, United States",
+      "TotalCount" : 212
+    }, {
+      "Id" : 100000579041779,
+      "Name" : "Santa Clara, CA, United States",
+      "TotalCount" : 204
+    }, {
+      "Id" : 100000000686066,
+      "Name" : "VA, United States",
+      "TotalCount" : 156
+    }, {
+      "Id" : 300001842984495,
+      "Name" : "TELANGANA, India",
+      "TotalCount" : 105
+    }, {
+      "Id" : 300001842985230,
+      "Name" : "HYDERABAD, TELANGANA, India",
+      "TotalCount" : 105
+    }, {
+      "Id" : 100000000730814,
+      "Name" : "Reston, VA, United States",
+      "TotalCount" : 88
+    }, {
+      "Id" : 100000000729409,
+      "Name" : "Abilene, TX, United States",
+      "TotalCount" : 85
+    }, {
+      "Id" : 300001842984497,
+      "Name" : "UTTAR PRADESH, India",
+      "TotalCount" : 69
+    } ],
+    "postingDatesFacet" : [ {
+      "Id" : 7,
+      "Name" : "Less than 7 days",
+      "TotalCount" : 431
+    }, {
+      "Id" : 30,
+      "Name" : "Less than 30 days",
+      "TotalCount" : 1661
+    }, {
+      "Id" : 31,
+      "Name" : "Greater than 30 days",
+      "TotalCount" : 1633
+    } ],
+    "titlesFacet" : [ {
+      "Id" : "SWE",
+      "Name" : "Software Engineering",
+      "TotalCount" : 982
+    }, {
+      "Id" : "DCOPS",
+      "Name" : "Data Center Operations",
+      "TotalCount" : 319
+    }, {
+      "Id" : "CONS-IMPDEL",
+      "Name" : "CONS-IMPDEL",
+      "TotalCount" : 264
+    }, {
+      "Id" : "BUSPRAC-BUSPRAC",
+      "Name" : "BUSPRAC-BUSPRAC",
+      "TotalCount" : 199
+    }, {
+      "Id" : "TECHSUPPORT",
+      "Name" : "Technical Support",
+      "TotalCount" : 175
+    }, {
+      "Id" : "ENGSERV",
+      "Name" : "Engineering Services",
+      "TotalCount" : 161
+    }, {
+      "Id" : "MANUDIST-MANUENG",
+      "Name" : "MANUDIST-MANUENG",
+      "TotalCount" : 102
+    }, {
+      "Id" : "HWENG",
+      "Name" : "Hardware Engineering",
+      "TotalCount" : 80
+    }, {
+      "Id" : "PRODMGMT",
+      "Name" : "Product Management",
+      "TotalCount" : 72
+    }, {
+      "Id" : "ALLROLES-ALLSPECAEA",
+      "Name" : "ALLROLES-ALLSPECAEA",
+      "TotalCount" : 70
+    }, {
+      "Id" : "CUSTMGMT",
+      "Name" : "Customer Account Management",
+      "TotalCount" : 70
+    }, {
+      "Id" : "TPM",
+      "Name" : "Technical Program Management",
+      "TotalCount" : 69
+    }, {
+      "Id" : "SALES-TELESALES",
+      "Name" : "SALES-TELESALES",
+      "TotalCount" : 63
+    }, {
+      "Id" : "SALES-SPECPROD",
+      "Name" : "SALES-SPECPROD",
+      "TotalCount" : 57
+    }, {
+      "Id" : "PRODEV-SWENG",
+      "Name" : "PRODEV-SWENG",
+      "TotalCount" : 47
+    }, {
+      "Id" : "PRESALES-PRODAPPS",
+      "Name" : "PRESALES-PRODAPPS",
+      "TotalCount" : 46
+    }, {
+      "Id" : "CONS-PROJMAN",
+      "Name" : "CONS-PROJMAN",
+      "TotalCount" : 43
+    }, {
+      "Id" : "PRESALES-PRODTECH",
+      "Name" : "PRESALES-PRODTECH",
+      "TotalCount" : 42
+    } ],
+    "workLocationsFacet" : [ ],
+    "flexFieldsFacet" : [ {
+      "Name" : "AttributeChar29",
+      "Label" : "Role"
+    }, {
+      "Name" : "AttributeChar4",
+      "Label" : "Job Type"
+    }, {
+      "Name" : "AttributeChar13",
+      "Label" : "Experience Level"
+    }, {
+      "Name" : "AttributeChar15",
+      "Label" : "Line of Business"
+    }, {
+      "Name" : "AttributeChar6",
+      "Label" : "Years"
+    }, {
+      "Name" : "AttributeChar12",
+      "Label" : "Applicants"
+    }, {
+      "Name" : "AttributeChar16",
+      "Label" : "Tag"
+    }, {
+      "Name" : "AttributeChar14",
+      "Label" : "Tag2"
+    } ],
+    "organizationsFacet" : [ {
+      "Id" : 300001902541887,
+      "Name" : "CLBPTS - All Lines of Business",
+      "TotalCount" : 3294
+    } ],
+    "workplaceTypesFacet" : [ {
+      "Id" : "ORA_ON_SITE",
+      "Name" : "On-site",
+      "TotalCount" : 3294
+    } ]
+  } ],
+  "count" : 1,
+  "hasMore" : false,
+  "limit" : 200,
+  "offset" : 0,
+  "links" : [ {
+    "rel" : "self",
+    "href" : "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions",
+    "name" : "recruitingCEJobRequisitions",
+    "kind" : "collection"
+  }, {
+    "rel" : "action",
+    "href" : "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions/action/getRequisitionsLocationCoordinates",
+    "name" : "getRequisitionsLocationCoordinates",
+    "kind" : "other"
+  }, {
+    "rel" : "action",
+    "href" : "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions/action/getRequisitionDetailsForMap",
+    "name" : "getRequisitionDetailsForMap",
+    "kind" : "other"
+  } ]
+}

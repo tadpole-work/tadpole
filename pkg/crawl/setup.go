@@ -13,6 +13,7 @@ import (
 	"tadpole.work/tadpole/pkg/metrics"
 	"tadpole.work/tadpole/pkg/normalize"
 	"tadpole.work/tadpole/pkg/ratelimit"
+	"tadpole.work/tadpole/pkg/render"
 	"tadpole.work/tadpole/pkg/source"
 	"tadpole.work/tadpole/pkg/store"
 )
@@ -49,7 +50,13 @@ func sources(c config.Crawl, limiter *ratelimit.HostLimiter, wantDetail func(tit
 		}
 		return limiter.Wait(ctx, host)
 	}
-	return source.NewRegistryWithWorkday(fetch.NewPublic(), WorkdayClient(c), workdayWait, wantDetail)
+	reg := source.WithHostWait(source.NewRegistryWithWorkday(fetch.NewPublic(), WorkdayClient(c), workdayWait, wantDetail), limiter.Wait)
+	generic := source.NewGeneric(limiter.Wait, wantDetail)
+	if c.ChromeURL != "" {
+		generic.Render = render.Chrome{URL: c.ChromeURL, UserAgent: fetch.UserAgent}
+	}
+	reg[source.GenericATS] = generic
+	return reg
 }
 
 var NewWorkdayClient = func(c config.Crawl) *fetch.Client { return fetch.NewPublic() }

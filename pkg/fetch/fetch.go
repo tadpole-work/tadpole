@@ -19,7 +19,10 @@ const (
 	maxRetryWait   = 30 * time.Second
 )
 
-var ErrChallenged = errors.New("blocked by the site's bot protection")
+var (
+	ErrChallenged = errors.New("blocked by the site's bot protection")
+	ErrTooLarge   = errors.New("response too large")
+)
 
 type Response struct {
 	Status     int
@@ -32,6 +35,7 @@ type Client struct {
 	HTTP      *http.Client
 	Backoff   time.Duration
 	UserAgent string
+	MaxBody   int64
 }
 
 func New() *Client {
@@ -137,12 +141,16 @@ func (c *Client) once(req *http.Request) (Response, error) {
 		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
 		return out, nil
 	}
-	out.Body, err = io.ReadAll(io.LimitReader(res.Body, maxBodyBytes+1))
+	limit := int64(maxBodyBytes)
+	if c.MaxBody > 0 {
+		limit = c.MaxBody
+	}
+	out.Body, err = io.ReadAll(io.LimitReader(res.Body, limit+1))
 	if err != nil {
 		return out, err
 	}
-	if len(out.Body) > maxBodyBytes {
-		return out, fmt.Errorf("response from %s exceeds %d bytes", req.URL.Host, maxBodyBytes)
+	if int64(len(out.Body)) > limit {
+		return out, fmt.Errorf("%w: response from %s exceeds %d bytes", ErrTooLarge, req.URL.Host, limit)
 	}
 	return out, nil
 }

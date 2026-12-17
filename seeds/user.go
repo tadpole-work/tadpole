@@ -17,7 +17,7 @@ import (
 
 const UserFileName = "seeds.yaml"
 
-var CrawlableATS = []string{"greenhouse", "lever", "ashby", "workday", "workable", "smartrecruiters", "teamtailor", "recruitee", "personio"}
+var CrawlableATS = []string{"greenhouse", "lever", "ashby", "workday", "workable", "smartrecruiters", "teamtailor", "recruitee", "personio", "icims", "successfactors", "oracle", "eightfold", "oleeo", "phenom", "avature", "apple", "amazon", "generic"}
 
 type Employer struct {
 	Name       string   `yaml:"name"`
@@ -71,6 +71,9 @@ func ParseYAML(r io.Reader) (Loaded, error) {
 		if !slices.Contains(CrawlableATS, e.ATS) {
 			out.NotCrawlable = append(out.NotCrawlable, e)
 			continue
+		}
+		if e.ATS == "generic" && strings.TrimSpace(e.Board) == "" {
+			e.Board = e.CareersURL
 		}
 		if strings.TrimSpace(e.Board) == "" {
 			return Loaded{}, fmt.Errorf("employer %d (%s): board is required for %s", i+1, e.Name, e.ATS)

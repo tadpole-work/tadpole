@@ -3,9 +3,12 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -17,7 +20,8 @@ type Crawl struct {
 	HostRPS     float64
 	WorkdayRPS  float64
 
-	ProxyURL string
+	ProxyURL  string
+	ChromeURL string
 }
 
 type Serve struct {
@@ -60,6 +64,11 @@ func LoadCrawl(getenv Getenv) (Crawl, error) {
 		errs = append(errs, errors.New("CRAWL_WORKDAY_RPS must be a positive number"))
 	}
 	c.ProxyURL = getenv("WORKDAY_PROXY_URL")
+	if c.ChromeURL = strings.TrimSpace(getenv("TADPOLE_CHROME_URL")); c.ChromeURL != "" {
+		if u, err := url.Parse(c.ChromeURL); err != nil || u.Host == "" || !slices.Contains([]string{"ws", "wss", "http", "https"}, u.Scheme) {
+			errs = append(errs, errors.New("TADPOLE_CHROME_URL must be a ws:// or http:// DevTools address, like ws://chrome:9222"))
+		}
+	}
 	return c, errors.Join(errs...)
 }
 

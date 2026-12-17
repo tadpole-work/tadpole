@@ -1,0 +1,27 @@
+{
+ "domain": "hsbc.com",
+ "positions": [
+  {
+   "id": 563774612822578,
+   "name": "Customer Service Representative",
+   "posting_name": "Customer Service Representative",
+   "location": "Hull, United Kingdom",
+   "locations": [
+    "Hull, United Kingdom"
+   ],
+   "department": null,
+   "business_unit": "UK Business",
+   "t_update": 1797441303,
+   "t_create": 1797264256,
+   "ats_job_id": "70931",
+   "display_job_id": "70931",
+   "type": "ATS",
+   "job_description": "",
+   "locale": "en_GB",
+   "work_location_option": "onsite",
+   "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/563774612822578",
+   "isPrivate": false
+  }
+ ],
+ "count": 3
+}

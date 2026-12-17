@@ -1,0 +1,8 @@
+# robots for acme
+User-agent: Googlebot
+Disallow: /
+
+User-agent: *
+Disallow: /careers/jobs/secret
+Allow: /careers/jobs/secret-but-allowed
+Sitemap: {{base}}/sitemap_index.xml
