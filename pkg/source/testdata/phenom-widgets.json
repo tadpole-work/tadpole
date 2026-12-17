@@ -1,0 +1,68 @@
+{
+ "refineSearch": {
+  "status": 200,
+  "hits": 3,
+  "totalHits": 3,
+  "data": {
+   "jobs": [
+    {
+     "title": "Senior Managing Consultant \u2013 Business Development (Commercial/B2B Europe)",
+     "jobId": "R-277857",
+     "jobSeqNo": "MASRUSR277857EXTERNALENUS",
+     "location": "London, United Kingdom, EC2M 4YP",
+     "cityStateCountry": "London, United Kingdom",
+     "multi_location": [
+      "London, United Kingdom, EC2M 4YP"
+     ],
+     "country": "United Kingdom",
+     "postedDate": "2026-10-29T00:00:00.000+0000",
+     "dateCreated": "2026-10-29T12:37:10.241+0000",
+     "descriptionTeaser": "Join our team as a Senior Managing Consultant \u2013 Business Development (Commercial/B2B Europe), driving sales and revenue growth by identifying and closing client opportunities. Lead the divisional agen",
+     "applyUrl": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers/job/London-England-Devonshire-Square/Senior-Managing-Consultant---Business-Development--Commercial-B2B-Europe-_R-277857/apply",
+     "category": "Sales",
+     "type": "Full time",
+     "locale": "en_US"
+    },
+    {
+     "title": "Executive Assistant",
+     "jobId": "R-295660",
+     "jobSeqNo": "MASRUSR295660EXTERNALENUS",
+     "location": "London, United Kingdom, EC4R 3AB",
+     "cityStateCountry": "London, United Kingdom",
+     "multi_location": [
+      "London, United Kingdom, EC4R 3AB"
+     ],
+     "country": "United Kingdom",
+     "postedDate": "2026-12-15T00:00:00.000+0000",
+     "dateCreated": "2026-12-15T16:28:02.944+0000",
+     "descriptionTeaser": "We are recruiting an experienced Executive Assistant to provide comprehensive support to three Senior Vice Presidents and their teams. Manage complex diaries, coordinate travel, and act as the primary",
+     "applyUrl": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers/job/London-England-Angel-Lane/Executive-Assistant_R-295660/apply",
+     "category": "Other",
+     "type": "Full time",
+     "locale": "en_US"
+    },
+    {
+     "title": "Vice President, Product Management",
+     "jobId": "R-273006",
+     "jobSeqNo": "MASRUSR273006EXTERNALENUS",
+     "location": "London, United Kingdom, EC4R 3AB",
+     "cityStateCountry": "London, United Kingdom",
+     "multi_location": [
+      "London, United Kingdom, EC4R 3AB",
+      "Budapest, Hungary, H-1052",
+      "Portugal, P-1269-046",
+      "Warsaw, Poland, 02-738"
+     ],
+     "country": "United Kingdom",
+     "postedDate": "2026-12-10T00:00:00.000+0000",
+     "dateCreated": "2026-12-10T16:54:12.600+0000",
+     "descriptionTeaser": "Join our team as Vice President, Product Management to lead the expansion of Mastercard\u2019s acceptance solutions across Europe. Drive strategic product vision, collaborate with global stakeholders, and ",
+     "applyUrl": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers/job/London-England-Angel-Lane/Vice-President--Product-Management_R-273006/apply",
+     "category": "Product",
+     "type": "Full time",
+     "locale": "en_US"
+    }
+   ]
+  }
+ }
+}

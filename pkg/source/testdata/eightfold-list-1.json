@@ -1,0 +1,48 @@
+{
+ "domain": "hsbc.com",
+ "positions": [
+  {
+   "id": 563774612831563,
+   "name": "Relationship Manager, Investor Coverage",
+   "posting_name": "Relationship Manager, Investor Coverage",
+   "location": "London, United Kingdom",
+   "locations": [
+    "London, United Kingdom"
+   ],
+   "department": "Commercial Banking",
+   "business_unit": "UK Business",
+   "t_update": 1797428589,
+   "t_create": 1797419686,
+   "ats_job_id": "71303",
+   "display_job_id": "71303",
+   "type": "ATS",
+   "job_description": "",
+   "locale": "en_GB",
+   "work_location_option": "onsite",
+   "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/563774612831563",
+   "isPrivate": false
+  },
+  {
+   "id": 563774612822759,
+   "name": "Universal Banker",
+   "posting_name": "Universal Banker",
+   "location": "Sheffield, United Kingdom",
+   "locations": [
+    "Sheffield, United Kingdom"
+   ],
+   "department": null,
+   "business_unit": "UK Business",
+   "t_update": 1797408126,
+   "t_create": 1797266250,
+   "ats_job_id": "70941",
+   "display_job_id": "70941",
+   "type": "ATS",
+   "job_description": "",
+   "locale": "en_GB",
+   "work_location_option": "onsite",
+   "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/563774612822759",
+   "isPrivate": false
+  }
+ ],
+ "count": 3
+}

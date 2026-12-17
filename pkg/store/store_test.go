@@ -293,3 +293,24 @@ func TestATSMigrationKeepsJobs(t *testing.T) {
 		t.Fatalf("foreign keys left off: %d %v", fk, err)
 	}
 }
+
+func TestGenericATSAccepted(t *testing.T) {
+	s, _ := openTemp(t)
+	board := "https://careers.acme.example/jobs"
+	n, err := s.AddCompanies(context.Background(), []Seed{{Name: "Acme", ATS: "generic", BoardSlug: board, CareersURL: board}})
+	if err != nil || n != 1 {
+		t.Fatalf("AddCompanies = %d, %v", n, err)
+	}
+	if _, err := s.AddCompanies(context.Background(), []Seed{{Name: "Bad", ATS: "nonsense", BoardSlug: "x"}}); err == nil {
+		t.Error("the ats_type check should still reject unknown values")
+	}
+}
+
+func TestPlatformATSAccepted(t *testing.T) {
+	s, _ := openTemp(t)
+	for _, ats := range []string{"eightfold", "oleeo", "phenom", "avature"} {
+		if n, err := s.AddCompanies(context.Background(), []Seed{{Name: "Acme " + ats, ATS: ats, BoardSlug: "acme.example/" + ats}}); err != nil || n != 1 {
+			t.Errorf("AddCompanies(%s) = %d, %v", ats, n, err)
+		}
+	}
+}

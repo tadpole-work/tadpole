@@ -130,7 +130,7 @@ One license covers three of your computers. Smarter search sends your search wor
 
 ## For developers
 
-tadpole crawls employers' public applicant tracking system APIs (Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, Teamtailor, Recruitee and Personio) into a SQLite database in `~/.tadpole`, and serves it to agents over MCP. It uses per-host rate limits and conditional requests, and never crawls aggregators.
+tadpole crawls employers' public applicant tracking system APIs (Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, Teamtailor, Recruitee, Personio, iCIMS, SAP SuccessFactors, Oracle Recruiting, Eightfold, Oleeo, Phenom and Avature) and the Apple and Amazon jobs sites into a SQLite database in `~/.tadpole`, and serves it to agents over MCP. It uses per-host rate limits and conditional requests, and never crawls aggregators.
 
 <details>
 <summary><b>MCP tools</b></summary>
@@ -219,10 +219,13 @@ Every setting is optional. Environment variables override the defaults:
 | `CRAWL_HOST_RPS` | `2` | Requests per second to any one host |
 | `CRAWL_WORKDAY_RPS` | `0.5` | Requests per second across all Workday tenants |
 | `CRAWL_INTERVAL` | `3h` | Minimum time between crawls of one employer (`serve`) |
+| `TADPOLE_CHROME_URL` | off | DevTools address of a headless Chrome, like `ws://chrome:9222`, used for careers pages that build their job list with JavaScript |
 
 `tadpole serve` runs the scheduled crawler with `/healthz`, `/metrics` and an authenticated `POST /admin/crawl`, and needs `CRAWLER_ADMIN_TOKEN` (16+ characters). The Docker image runs it with data in `/data`.
 
-Workday boards are large, so tadpole fetches full descriptions only for Workday postings whose title reads as early careers. Other Workday postings keep their title, location and dates.
+Workday boards are large, so tadpole fetches full descriptions only for Workday postings whose title reads as early careers. Other Workday postings keep their title, location and dates. Apple and Amazon list tens of thousands of roles, so tadpole reads their student and internship listings plus the newest 500 roles on each crawl.
+
+Some careers pages build their job list with JavaScript, so a plain fetch finds no jobs. Set `TADPOLE_CHROME_URL` to a headless Chrome you run yourself (for example `docker run -d -p 9222:9222 chromedp/headless-shell`) and tadpole loads such a page there, only when the plain fetch found nothing. It still obeys robots.txt and the per-host rate limit, loads only public addresses, skips images, fonts and stylesheets, and gives each page 25 seconds and 150 requests. tadpole never downloads or starts Chrome itself.
 
 If the crawl log shows `host blocks automated access; pausing it`, that Workday board answered with a bot challenge. tadpole pauses the host for 12 hours and never tries to get around the challenge; other employers keep crawling.
 

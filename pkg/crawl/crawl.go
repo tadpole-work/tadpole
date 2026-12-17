@@ -229,6 +229,9 @@ func (c *Crawler) normalizeAll(co store.Claimed, raws []source.RawJob, now time.
 		}
 		seen[r.ExternalID] = true
 		listed = append(listed, r.ExternalID)
+		if r.ListedOnly {
+			continue
+		}
 		j, err := normalize.Normalize(co.ID, r, now)
 		if err != nil {
 			c.Log.Warn("skipping posting", "company", co.ID, "external_id", r.ExternalID, "err", err)

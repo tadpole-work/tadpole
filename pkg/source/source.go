@@ -32,6 +32,8 @@ type RawJob struct {
 	Deadline      *time.Time
 	SalaryText    string
 	Country       string
+	Heuristic     bool
+	ListedOnly    bool
 }
 
 type Result struct {
@@ -57,6 +59,10 @@ func BoardHost(src Source, slug string) string {
 		return h.BoardHost(slug)
 	}
 	return src.Host()
+}
+
+type Counter interface {
+	Count(ctx context.Context, slug string) (int, error)
 }
 
 var ErrUnsupported = errors.New("ats not supported yet")
@@ -86,6 +92,15 @@ func NewRegistryWithWorkday(c, workdayClient *fetch.Client, wait func(ctx contex
 		"teamtailor":      Teamtailor{Client: c},
 		"recruitee":       Recruitee{Client: c},
 		"personio":        Personio{Client: c},
+		"icims":           ICIMS{Client: c, WantDetail: wantDetail},
+		"successfactors":  SuccessFactors{Client: c, WantDetail: wantDetail},
+		"oracle":          Oracle{Client: c, WantDetail: wantDetail},
+		"eightfold":       Eightfold{Client: c, WantDetail: wantDetail},
+		"oleeo":           Oleeo{Client: c, WantDetail: wantDetail},
+		"phenom":          Phenom{Client: c, WantDetail: wantDetail},
+		"avature":         Avature{Client: c, WantDetail: wantDetail},
+		"apple":           Apple{Client: c, WantDetail: wantDetail},
+		"amazon":          Amazon{Client: c},
 	}
 }
 
