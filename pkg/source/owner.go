@@ -2,6 +2,7 @@ package source
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -16,7 +17,29 @@ import (
 
 type Owner struct {
 	Name  string
+	Site  string
 	Hosts []string
+}
+
+func (o *Owner) setSite(raw string) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+		return
+	}
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	if !validHostname(host) {
+		return
+	}
+	o.Site = host
+	if !slices.Contains(o.Hosts, o.Site) {
+		o.Hosts = append(o.Hosts, o.Site)
+	}
+}
+
+func embedded[T any](body []byte, key string) (T, bool) {
+	var v T
+	_, after, found := strings.Cut(string(body), key)
+	return v, found && json.NewDecoder(strings.NewReader(after)).Decode(&v) == nil
 }
 
 type OwnerFinder interface {
@@ -55,6 +78,10 @@ func pageOwner(ctx context.Context, c *fetch.Client, u string) (Owner, error) {
 	if err != nil {
 		return Owner{}, err
 	}
+	return parsePageOwner(body)
+}
+
+func parsePageOwner(body []byte) (Owner, error) {
 	doc, err := html.Parse(strings.NewReader(string(body)))
 	if err != nil {
 		return Owner{}, err
@@ -104,7 +131,17 @@ func (g Greenhouse) Owner(ctx context.Context, slug string) (Owner, error) {
 	if err != nil {
 		return Owner{}, err
 	}
-	return Owner{Name: b.Name, Hosts: hostsIn(html.UnescapeString(b.Content))}, nil
+	o := Owner{Name: b.Name, Hosts: hostsIn(html.UnescapeString(b.Content))}
+	page, err := ownerBody(ctx, g.Client, hostedPage(g.BaseURL, "https://boards-api.greenhouse.io", "https://job-boards.greenhouse.io")+"/"+url.PathEscape(slug), true)
+	if err != nil {
+		return o, nil
+	}
+	if logo, ok := embedded[struct {
+		Href string `json:"href"`
+	}](page, `"logo":`); ok {
+		o.setSite(logo.Href)
+	}
+	return o, nil
 }
 
 func (l Lever) Owner(ctx context.Context, slug string) (Owner, error) {
@@ -112,7 +149,24 @@ func (l Lever) Owner(ctx context.Context, slug string) (Owner, error) {
 }
 
 func (a Ashby) Owner(ctx context.Context, slug string) (Owner, error) {
-	return pageOwner(ctx, a.Client, hostedPage(a.BaseURL, "https://api.ashbyhq.com", "https://jobs.ashbyhq.com")+"/"+url.PathEscape(slug))
+	body, err := ownerBody(ctx, a.Client, hostedPage(a.BaseURL, "https://api.ashbyhq.com", "https://jobs.ashbyhq.com")+"/"+url.PathEscape(slug), true)
+	if err != nil {
+		return Owner{}, err
+	}
+	o, err := parsePageOwner(body)
+	if err != nil {
+		return Owner{}, err
+	}
+	if org, ok := embedded[struct {
+		Name          string `json:"name"`
+		PublicWebsite string `json:"publicWebsite"`
+	}](body, `"organization":`); ok {
+		if name := strings.TrimSpace(org.Name); name != "" {
+			o.Name = name
+		}
+		o.setSite(org.PublicWebsite)
+	}
+	return o, nil
 }
 
 func (w Workable) Owner(ctx context.Context, slug string) (Owner, error) {

@@ -28,7 +28,8 @@ func runDiscover(ctx context.Context, e *env, args []string) error {
 	if err != nil {
 		return err
 	}
-	found, err := discover.DiscoverWith(ctx, crawl.NewSources(cfg), crawl.WorkdayClient(cfg), positional[0])
+	sources := crawl.NewSources(cfg)
+	found, err := discover.DiscoverWith(ctx, sources, crawl.WorkdayClient(cfg), positional[0])
 	if errors.Is(err, discover.ErrNotFound) {
 		return fmt.Errorf("%w; tadpole supports Greenhouse, Lever, Ashby, Workday, Workable, SmartRecruiters, Teamtailor, Recruitee, Personio, iCIMS, SuccessFactors, Oracle Recruiting, Eightfold, Oleeo, Phenom and Avature boards, and the Apple and Amazon jobs sites", err)
 	}
@@ -40,11 +41,18 @@ func runDiscover(ctx context.Context, e *env, args []string) error {
 		return err
 	}
 	defer st.Close()
+	who, err := discover.Identify(ctx, sources, found.Board)
+	if err != nil {
+		e.logger(false).Warn("employer not identified", "err", err)
+	}
 	employer := *name
+	if employer == "" {
+		employer = who.Name
+	}
 	if employer == "" {
 		employer = nameFromSlug(found.BoardSlug)
 	}
-	added, err := st.AddCompanies(ctx, []store.Seed{{Name: employer, ATS: found.ATS, BoardSlug: found.BoardSlug}})
+	added, err := st.AddCompanies(ctx, []store.Seed{{Name: employer, ATS: found.ATS, BoardSlug: found.BoardSlug, Domain: who.Domain}})
 	if err != nil {
 		return err
 	}

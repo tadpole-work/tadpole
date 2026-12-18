@@ -82,20 +82,23 @@ func runHarvest(ctx context.Context, e *env, args []string) error {
 		dst = f
 	}
 	w := csv.NewWriter(dst)
-	if err := w.Write([]string{"name", "ats_type", "board_slug", "jobs"}); err != nil {
+	if err := w.Write([]string{"name", "ats_type", "board_slug", "careers_url", "sectors", "domain", "jobs"}); err != nil {
 		return err
 	}
 	var mu sync.Mutex
 	kept, failed := 0, 0
-	write := func(f discover.Found) error {
+	write := func(f discover.Found, who discover.Employer) error {
 		mu.Lock()
 		defer mu.Unlock()
 		kept++
+		if who.Name == "" {
+			who.Name = nameFromSlug(f.BoardSlug)
+		}
 		jobs := ""
 		if *check {
 			jobs = strconv.Itoa(f.Jobs)
 		}
-		if err := w.Write([]string{nameFromSlug(f.BoardSlug), f.ATS, f.BoardSlug, jobs}); err != nil {
+		if err := w.Write([]string{who.Name, f.ATS, f.BoardSlug, "", "", who.Domain, jobs}); err != nil {
 			return err
 		}
 		w.Flush()
@@ -108,7 +111,7 @@ func runHarvest(ctx context.Context, e *env, args []string) error {
 	for _, b := range fresh {
 		g.Go(func() error {
 			if !*check {
-				return write(discover.Found{Board: b})
+				return write(discover.Found{Board: b}, discover.Employer{})
 			}
 			found, err := discover.Verify(gctx, sources, b)
 			switch {
@@ -123,7 +126,11 @@ func runHarvest(ctx context.Context, e *env, args []string) error {
 				e.logger(false).Warn("board not checked", "err", err)
 				return nil
 			}
-			return write(found)
+			who, err := discover.Identify(gctx, sources, b)
+			if err != nil {
+				e.logger(false).Warn("employer not identified", "err", err)
+			}
+			return write(found, who)
 		})
 	}
 	if err := g.Wait(); err != nil {
