@@ -82,7 +82,7 @@ func runHarvest(ctx context.Context, e *env, args []string) error {
 		dst = f
 	}
 	w := csv.NewWriter(dst)
-	if err := w.Write([]string{"name", "ats_type", "board_slug", "careers_url", "sectors", "domain", "jobs"}); err != nil {
+	if err := w.Write([]string{"name", "ats_type", "board_slug", "careers_url", "sectors", "domain", "origin", "jobs"}); err != nil {
 		return err
 	}
 	var mu sync.Mutex
@@ -98,7 +98,7 @@ func runHarvest(ctx context.Context, e *env, args []string) error {
 		if *check {
 			jobs = strconv.Itoa(f.Jobs)
 		}
-		if err := w.Write([]string{who.Name, f.ATS, f.BoardSlug, "", "", who.Domain, jobs}); err != nil {
+		if err := w.Write([]string{who.Name, f.ATS, f.BoardSlug, "", "", who.Domain, store.OriginHarvested, jobs}); err != nil {
 			return err
 		}
 		w.Flush()

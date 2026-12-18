@@ -311,7 +311,7 @@ func (s *Server) addCompany(w http.ResponseWriter, r *http.Request) {
 		if name == "" {
 			name = found.BoardSlug
 		}
-		added, err := s.Store.AddCompanies(ctx, []store.Seed{{Name: name, ATS: found.ATS, BoardSlug: found.BoardSlug}})
+		added, err := s.Store.AddCompanies(ctx, []store.Seed{{Name: name, ATS: found.ATS, BoardSlug: found.BoardSlug, Origin: store.OriginUser}})
 		switch {
 		case err != nil:
 			d.Error = err.Error()

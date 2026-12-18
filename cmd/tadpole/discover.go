@@ -52,7 +52,7 @@ func runDiscover(ctx context.Context, e *env, args []string) error {
 	if employer == "" {
 		employer = nameFromSlug(found.BoardSlug)
 	}
-	added, err := st.AddCompanies(ctx, []store.Seed{{Name: employer, ATS: found.ATS, BoardSlug: found.BoardSlug, Domain: who.Domain}})
+	added, err := st.AddCompanies(ctx, []store.Seed{{Name: employer, ATS: found.ATS, BoardSlug: found.BoardSlug, Domain: who.Domain, Origin: store.OriginUser}})
 	if err != nil {
 		return err
 	}
