@@ -40,7 +40,7 @@ func TestNormalizeFixtures(t *testing.T) {
 	}{
 		{"greenhouse.json", func(b string) source.Source { return source.Greenhouse{Client: c, BaseURL: b} },
 			map[string]struct{ typ, place string }{
-				"Campus AI Researcher, PhD/Postdoc (Intern)": {"summer_internship", "gb:london"},
+				"Campus AI Researcher, PhD/Postdoc (Intern)": {"not_early_careers", "gb:london"},
 				"C++ Software Engineer | Trading Team":       {"not_early_careers", "gb:london"},
 			}},
 		{"lever.json", func(b string) source.Source { return source.Lever{Client: c, BaseURL: b} },

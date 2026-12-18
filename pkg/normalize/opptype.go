@@ -51,12 +51,31 @@ var earlyCareersStaff = regexp.MustCompile(`(?i)\b((early careers?|campus|emergi
 
 var seniority = regexp.MustCompile(`(?i)\b(senior|sr\.?|lead|principal|staff|manager|head of|director)\b`)
 
+var (
+	postgraduateOnly = regexp.MustCompile(`(?i)\b(ph\.?d'?s?|doctoral|doctorate|post-?docs?|postdoctoral|mba)\b`)
+	degreeStudents   = regexp.MustCompile(`(?i)\b(bachelor'?s?|master'?s?|undergraduates?|bsc?|msc?|b\.s|m\.s|ba|meng|beng)\b`)
+	schoolPupils     = regexp.MustCompile(`(?i)\b(years? ?(9|1[0-3])|sixth[- ]form(ers?)?|(high|secondary)[- ]school|school (students?|pupils?))\b`)
+	schoolPupilsText = regexp.MustCompile(`(?i)\b(years? (9|1[0-3])|sixth[- ]form(ers?)?|(high|secondary)[- ]school (students?|pupils?)|school pupils?|aged? 1[4-7])\b`)
+	workExperience   = regexp.MustCompile(`(?i)\bwork experience\b`)
+	universityLevel  = regexp.MustCompile(`(?i)\b(intern(ship)?s?|placements?|(under)?graduates?|university|apprentice(ship)?s?)\b`)
+)
+
+func outsideUniversity(title string) bool {
+	if postgraduateOnly.MatchString(title) && !degreeStudents.MatchString(title) {
+		return true
+	}
+	return schoolPupils.MatchString(title) || workExperience.MatchString(title) && !universityLevel.MatchString(title)
+}
+
 func Classify(title, description string) Classification {
-	if recruiting.MatchString(title) || earlyCareersStaff.MatchString(title) {
+	if recruiting.MatchString(title) || earlyCareersStaff.MatchString(title) || outsideUniversity(title) {
 		return Classification{"not_early_careers", 0.9}
 	}
 	if r, ok := firstMatch(rulesMostSpecificFirst, title); ok {
 		return Classification{r.typ, r.conf}
+	}
+	if schoolPupilsText.MatchString(description) {
+		return Classification{"not_early_careers", 0.9}
 	}
 	if seniority.MatchString(title) {
 		return Classification{"not_early_careers", 0.9}
