@@ -97,6 +97,8 @@ func TestIdentify(t *testing.T) {
 			Employer{Name: "Acme AI", Domain: "acme.ai"}, false},
 		{"site the employer set", ownedSource{owner: source.Owner{Name: "31st Union", Site: "www.thirtyfirstunion.com", Hosts: []string{"31stunion.com"}}},
 			Employer{Name: "31st Union", Domain: "thirtyfirstunion.com"}, false},
+		{"site is the hiring platform", ownedSource{owner: source.Owner{Name: "Joko", Site: "www.ashbyhq.com", Hosts: []string{"jobs.ashbyhq.com", "joko.com"}}},
+			Employer{Name: "Joko", Domain: "joko.com"}, false},
 		{"no site that matches the name", ownedSource{owner: source.Owner{Name: "Acme AI", Hosts: []string{"twitter.com", "gorin.com"}}},
 			Employer{Name: "Acme AI"}, false},
 		{"only filler words", ownedSource{owner: source.Owner{Name: "Careers", Hosts: []string{"careers.example.com"}}}, Employer{}, false},
