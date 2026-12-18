@@ -71,6 +71,15 @@ func (c *Client) GetText(ctx context.Context, url string) (Response, error) {
 	return c.do(req)
 }
 
+func (c *Client) GetRange(ctx context.Context, url string, offset, length int64) (Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return Response{}, err
+	}
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", offset, offset+length-1))
+	return c.do(req)
+}
+
 func (c *Client) PostJSON(ctx context.Context, url string, body []byte) (Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
@@ -137,7 +146,7 @@ func (c *Client) once(req *http.Request) (Response, error) {
 		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
 		return out, fmt.Errorf("%w (%s)", ErrChallenged, req.URL.Host)
 	}
-	if res.StatusCode != http.StatusOK {
+	if res.StatusCode != http.StatusOK && res.StatusCode != http.StatusPartialContent {
 		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
 		return out, nil
 	}

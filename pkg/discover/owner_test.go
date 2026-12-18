@@ -83,3 +83,31 @@ func TestOwnerMatches(t *testing.T) {
 		}
 	}
 }
+
+func TestIdentify(t *testing.T) {
+	ctx := context.Background()
+	board := Board{ATS: "ashby", BoardSlug: "acme-ai"}
+	for _, tc := range []struct {
+		name  string
+		src   source.Source
+		want  Employer
+		error bool
+	}{
+		{"name and own site", ownedSource{owner: source.Owner{Name: "  Acme \n AI ", Hosts: []string{"www.linkedin.com", "jobs.ashbyhq.com", "careers.acme.ai", "acme.ai"}}},
+			Employer{Name: "Acme AI", Domain: "acme.ai"}, false},
+		{"site the employer set", ownedSource{owner: source.Owner{Name: "31st Union", Site: "www.thirtyfirstunion.com", Hosts: []string{"31stunion.com"}}},
+			Employer{Name: "31st Union", Domain: "thirtyfirstunion.com"}, false},
+		{"no site that matches the name", ownedSource{owner: source.Owner{Name: "Acme AI", Hosts: []string{"twitter.com", "gorin.com"}}},
+			Employer{Name: "Acme AI"}, false},
+		{"only filler words", ownedSource{owner: source.Owner{Name: "Careers", Hosts: []string{"careers.example.com"}}}, Employer{}, false},
+		{"platform cannot say", genericFake{}, Employer{}, false},
+		{"lookup fails", ownedSource{err: errors.New("HTTP 500")}, Employer{}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := Identify(ctx, source.Registry{"ashby": tc.src}, board)
+			if (err != nil) != tc.error || got != tc.want {
+				t.Fatalf("got %+v, %v; want %+v (error %v)", got, err, tc.want, tc.error)
+			}
+		})
+	}
+}

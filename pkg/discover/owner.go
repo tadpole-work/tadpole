@@ -84,3 +84,38 @@ func registrable(host string) string {
 	}
 	return host
 }
+
+type Employer struct {
+	Name   string
+	Domain string
+}
+
+func Identify(ctx context.Context, sources source.Registry, b Board) (Employer, error) {
+	src, err := sources.Get(b.ATS)
+	if err != nil {
+		return Employer{}, err
+	}
+	finder, ok := src.(source.OwnerFinder)
+	if !ok {
+		return Employer{}, nil
+	}
+	owner, err := finder.Owner(ctx, b.BoardSlug)
+	if err != nil {
+		return Employer{}, fmt.Errorf("%s board %q: %w", b.ATS, b.BoardSlug, err)
+	}
+	out := Employer{Name: strings.Join(strings.Fields(owner.Name), " ")}
+	if len(ownerWords(out.Name)) == 0 {
+		return Employer{}, nil
+	}
+	if owner.Site != "" {
+		out.Domain = registrable(owner.Site)
+		return out, nil
+	}
+	for _, h := range owner.Hosts {
+		if ownerMatches(source.Owner{Name: out.Name}, h) {
+			out.Domain = registrable(h)
+			break
+		}
+	}
+	return out, nil
+}

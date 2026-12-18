@@ -57,9 +57,15 @@ func Parse(r io.Reader) ([]store.Seed, error) {
 			BoardSlug:  field(row, "board_slug"),
 			CareersURL: field(row, "careers_url"),
 			Domain:     field(row, "domain"),
+			Origin:     field(row, "origin"),
 		}
 		if seed.Name == "" || seed.ATS == "" || seed.BoardSlug == "" {
 			return nil, fmt.Errorf("seed row %d: name, ats_type and board_slug are required", n+2)
+		}
+		switch seed.Origin {
+		case "", store.OriginCurated, store.OriginUser, store.OriginHarvested:
+		default:
+			return nil, fmt.Errorf("seed row %d: origin %q is not curated, user or harvested", n+2, seed.Origin)
 		}
 		if sectors := field(row, "sectors"); sectors != "" {
 			seed.Sectors = strings.Split(sectors, ";")

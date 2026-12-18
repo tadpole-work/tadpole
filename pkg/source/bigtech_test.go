@@ -102,7 +102,7 @@ func TestAmazon(t *testing.T) {
 func TestOwners(t *testing.T) {
 	srv, _ := routes(t, func(r *http.Request) string {
 		switch r.URL.Path {
-		case "/v1/boards/stripe":
+		case "/v1/boards/stripe", "/v1/boards/nopage":
 			return "owner-greenhouse.json"
 		case "/api/v1/accounts/commonai":
 			return "owner-workable.json"
@@ -110,6 +110,10 @@ func TestOwners(t *testing.T) {
 			return "recruitee.json"
 		case "/palantir", "/acme/":
 			return "owner-page.html"
+		case "/stripe":
+			return "owner-greenhouse-page.html"
+		case "/3e":
+			return "owner-ashby.html"
 		}
 		return ""
 	})
@@ -120,22 +124,27 @@ func TestOwners(t *testing.T) {
 		slug string
 		name string
 		host string
+		site string
 	}{
-		{Greenhouse{Client: c, BaseURL: srv.URL}, "stripe", "Stripe", "stripe.com"},
-		{Workable{Client: c, BaseURL: srv.URL}, "commonai", "CommonAI C.I.C.", "commonai.org"},
-		{Lever{Client: c, BaseURL: srv.URL}, "palantir", "Palantir Technologies", "www.palantir.com"},
-		{Teamtailor{Client: c, BaseURL: srv.URL}, "acme", "Palantir Technologies", "www.palantir.com"},
-		{Personio{Client: c, BaseURL: srv.URL}, "acme", "Palantir Technologies", "www.palantir.com"},
+		{Greenhouse{Client: c, BaseURL: srv.URL}, "stripe", "Stripe", "stripe.com", "stripe.com"},
+		{Ashby{Client: c, BaseURL: srv.URL}, "3e", "3E", "www.3eco.com", "www.3eco.com"},
+		{Workable{Client: c, BaseURL: srv.URL}, "commonai", "CommonAI C.I.C.", "commonai.org", ""},
+		{Lever{Client: c, BaseURL: srv.URL}, "palantir", "Palantir Technologies", "www.palantir.com", ""},
+		{Teamtailor{Client: c, BaseURL: srv.URL}, "acme", "Palantir Technologies", "www.palantir.com", ""},
+		{Personio{Client: c, BaseURL: srv.URL}, "acme", "Palantir Technologies", "www.palantir.com", ""},
 	}
 	for _, tc := range cases {
 		o, err := tc.src.Owner(ctx, tc.slug)
-		if err != nil || o.Name != tc.name || !slices.Contains(o.Hosts, tc.host) {
+		if err != nil || o.Name != tc.name || o.Site != tc.site || !slices.Contains(o.Hosts, tc.host) {
 			t.Errorf("%T.Owner(%q) = %+v, %v", tc.src, tc.slug, o, err)
 		}
 	}
 	o, err := Recruitee{Client: c, BaseURL: srv.URL}.Owner(ctx, "gs")
 	if err != nil || len(o.Hosts) == 0 {
 		t.Errorf("recruitee owner = %+v, %v", o, err)
+	}
+	if o, err := (Greenhouse{Client: c, BaseURL: srv.URL}).Owner(ctx, "nopage"); err != nil || o.Name != "Stripe" || o.Site != "" {
+		t.Errorf("a missing board page should leave the site empty: %+v, %v", o, err)
 	}
 	if _, err := (Ashby{Client: c, BaseURL: srv.URL}).Owner(ctx, "missing"); err == nil {
 		t.Error("a missing board page should fail")

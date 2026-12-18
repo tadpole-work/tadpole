@@ -7,8 +7,15 @@ import (
 	"time"
 )
 
+const (
+	OriginCurated   = "curated"
+	OriginUser      = "user"
+	OriginHarvested = "harvested"
+)
+
 type Seed struct {
 	Name       string
+	Origin     string
 	ATS        string
 	BoardSlug  string
 	CareersURL string
@@ -52,11 +59,18 @@ func (s *Store) AddCompanies(ctx context.Context, seeds []Seed) (int, error) {
 			if err != nil {
 				return err
 			}
-			res, err := tx.ExecContext(ctx, `INSERT INTO companies (id, name, ats_type, board_slug, careers_url, sectors, domain, created_at)
-				VALUES (?, ?, ?, ?, NULLIF(?, ''), ?, NULLIF(?, ''), ?)
+			origin, listed := seed.Origin, 1
+			if origin == "" {
+				origin = OriginCurated
+			}
+			if origin == OriginHarvested {
+				listed = 0
+			}
+			res, err := tx.ExecContext(ctx, `INSERT INTO companies (id, name, ats_type, board_slug, careers_url, sectors, domain, origin, listed, created_at)
+				VALUES (?, ?, ?, ?, NULLIF(?, ''), ?, NULLIF(?, ''), ?, ?, ?)
 				ON CONFLICT (ats_type, board_slug) DO NOTHING`,
 				CompanyID(seed.ATS, seed.BoardSlug), seed.Name, seed.ATS, seed.BoardSlug, seed.CareersURL,
-				string(sectors), seed.Domain, now)
+				string(sectors), seed.Domain, origin, listed, now)
 			if err != nil {
 				return err
 			}

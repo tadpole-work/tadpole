@@ -32,3 +32,13 @@ func TestParseRejectsMissingColumns(t *testing.T) {
 		t.Fatalf("got %+v, %v", got, err)
 	}
 }
+
+func TestParseOrigin(t *testing.T) {
+	got, err := Parse(strings.NewReader("name,ats_type,board_slug,origin\nAcme,lever,acme,harvested\nGlobex,lever,globex,\n"))
+	if err != nil || len(got) != 2 || got[0].Origin != "harvested" || got[1].Origin != "" {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if _, err := Parse(strings.NewReader("name,ats_type,board_slug,origin\nAcme,lever,acme,scraped\n")); err == nil {
+		t.Fatal("want an error for an unknown origin")
+	}
+}

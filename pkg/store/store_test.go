@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -269,8 +270,10 @@ func TestATSMigrationKeepsJobs(t *testing.T) {
 		Jobs: []normalize.Job{job("1", "Backend Engineer", "gb:london", "GB", "Go services.")}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.write.ExecContext(ctx, "PRAGMA user_version = 5"); err != nil {
-		t.Fatal(err)
+	for _, stmt := range []string{"ALTER TABLE companies DROP COLUMN listed", "ALTER TABLE companies DROP COLUMN origin", "PRAGMA user_version = 5"} {
+		if _, err := s.write.ExecContext(ctx, stmt); err != nil {
+			t.Fatal(err)
+		}
 	}
 	s.Close()
 	again, err := Open(ctx, path)
@@ -312,5 +315,35 @@ func TestPlatformATSAccepted(t *testing.T) {
 		if n, err := s.AddCompanies(context.Background(), []Seed{{Name: "Acme " + ats, ATS: ats, BoardSlug: "acme.example/" + ats}}); err != nil || n != 1 {
 			t.Errorf("AddCompanies(%s) = %d, %v", ats, n, err)
 		}
+	}
+}
+
+func TestHarvestedCompaniesStartUnlisted(t *testing.T) {
+	s, _ := openTemp(t)
+	ctx := context.Background()
+	if _, err := s.AddCompanies(ctx, []Seed{
+		{Name: "Curated", ATS: "lever", BoardSlug: "curated"},
+		{Name: "Asked for", ATS: "lever", BoardSlug: "asked", Origin: OriginUser},
+		{Name: "Found", ATS: "lever", BoardSlug: "found", Origin: OriginHarvested},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	rows, err := s.read.QueryContext(ctx, `SELECT board_slug, origin, listed FROM companies`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var slug, origin string
+		var listed int
+		if err := rows.Scan(&slug, &origin, &listed); err != nil {
+			t.Fatal(err)
+		}
+		got[slug] = fmt.Sprintf("%s/%d", origin, listed)
+	}
+	want := map[string]string{"curated": "curated/1", "asked": "user/1", "found": "harvested/0"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }

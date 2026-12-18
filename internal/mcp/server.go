@@ -266,7 +266,7 @@ func (s *Server) addCompany(ctx context.Context, _ *sdk.CallToolRequest, in AddC
 	if name == "" {
 		name = found.BoardSlug
 	}
-	added, err := s.Store.AddCompanies(ctx, []store.Seed{{Name: name, ATS: found.ATS, BoardSlug: found.BoardSlug}})
+	added, err := s.Store.AddCompanies(ctx, []store.Seed{{Name: name, ATS: found.ATS, BoardSlug: found.BoardSlug, Origin: store.OriginUser}})
 	if err != nil {
 		return nil, AddCompanyOutput{}, err
 	}
