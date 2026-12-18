@@ -107,15 +107,26 @@ func Identify(ctx context.Context, sources source.Registry, b Board) (Employer, 
 	if len(ownerWords(out.Name)) == 0 {
 		return Employer{}, nil
 	}
-	if owner.Site != "" {
-		out.Domain = registrable(owner.Site)
+	if site := registrable(owner.Site); owner.Site != "" && !platformSite(site) {
+		out.Domain = site
 		return out, nil
 	}
 	for _, h := range owner.Hosts {
-		if ownerMatches(source.Owner{Name: out.Name}, h) {
-			out.Domain = registrable(h)
+		if site := registrable(h); !platformSite(site) && ownerMatches(source.Owner{Name: out.Name}, h) {
+			out.Domain = site
 			break
 		}
 	}
 	return out, nil
+}
+
+func platformSite(site string) bool {
+	for _, patterns := range HarvestPatterns {
+		for _, p := range patterns {
+			if registrable(strings.TrimPrefix(strings.TrimSuffix(p, "/*"), "*.")) == site {
+				return true
+			}
+		}
+	}
+	return false
 }
