@@ -8,7 +8,7 @@ import (
 	"tadpole.work/tadpole/pkg/normalize"
 )
 
-const Version = "3"
+const Version = "4"
 
 const (
 	RoleSpringWeek  = "spring_week"
@@ -76,6 +76,9 @@ var roleByOpportunity = map[string]string{
 }
 
 func roleType(p Posting) string {
+	if p.OpportunityType == "not_early_careers" {
+		return RoleNotEarly
+	}
 	if springWeek.MatchString(p.Title) {
 		return RoleSpringWeek
 	}
