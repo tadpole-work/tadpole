@@ -29,20 +29,42 @@ func (s *Store) Retag(ctx context.Context) error {
 	if err != nil || version == taggerVersion {
 		return err
 	}
-	return s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `UPDATE jobs SET role_type = NULL WHERE role_type IS NOT NULL`); err != nil {
+	after := ""
+	for {
+		var batch []untaggedJob
+		err := s.inTx(ctx, func(tx *sql.Tx) error {
+			var err error
+			if batch, err = selectJobs(ctx, tx, `id > ? ORDER BY id`, after); err != nil {
+				return err
+			}
+			return tagJobs(ctx, tx, batch)
+		})
+		if err != nil {
 			return err
 		}
-		if err := tagUntagged(ctx, tx); err != nil {
-			return err
+		if len(batch) == 0 {
+			return s.SetSetting(ctx, careersTaggerSetting, taggerVersion)
 		}
-		_, err := tx.ExecContext(ctx, `INSERT INTO settings (key, value) VALUES (?, ?)
-			ON CONFLICT (key) DO UPDATE SET value = excluded.value`, careersTaggerSetting, taggerVersion)
-		return err
-	})
+		after = batch[len(batch)-1].id
+	}
 }
 
 func tagUntagged(ctx context.Context, tx *sql.Tx) error {
+	for {
+		batch, err := selectJobs(ctx, tx, `role_type IS NULL`)
+		if err != nil || len(batch) == 0 {
+			return err
+		}
+		if err := tagJobs(ctx, tx, batch); err != nil {
+			return err
+		}
+	}
+}
+
+func tagJobs(ctx context.Context, tx *sql.Tx, batch []untaggedJob) error {
+	if len(batch) == 0 {
+		return nil
+	}
 	update, err := tx.PrepareContext(ctx, `UPDATE jobs SET opportunity_type = ?, opportunity_confidence = ?, role_type = ?,
 		year_eligibility = ?, opens_at = ?, sponsorship = ?, level = ?, function = ?, employment_type = ?, work_mode = ?,
 		remote_regions = ? WHERE id = ?`)
@@ -50,30 +72,25 @@ func tagUntagged(ctx context.Context, tx *sql.Tx) error {
 		return err
 	}
 	defer update.Close()
-	for {
-		batch, err := nextUntagged(ctx, tx)
-		if err != nil || len(batch) == 0 {
+	for _, j := range batch {
+		cls := normalize.Classify(j.input.Title, j.input.Description)
+		j.input.OpportunityType = cls.Type
+		t := careers.Tag(j.input)
+		g := tags.Tag(j.general)
+		years, _ := json.Marshal(nonNil(t.YearEligibility))
+		regions, _ := json.Marshal(g.RemoteRegions)
+		if _, err := update.ExecContext(ctx, cls.Type, cls.Confidence, t.RoleType, string(years), optionalUnixMilli(t.OpensAt), t.Sponsorship,
+			g.Level, g.Function, g.EmploymentType, g.Workplace, string(regions), j.id); err != nil {
 			return err
 		}
-		for _, j := range batch {
-			cls := normalize.Classify(j.input.Title, j.input.Description)
-			j.input.OpportunityType = cls.Type
-			t := careers.Tag(j.input)
-			g := tags.Tag(j.general)
-			years, _ := json.Marshal(nonNil(t.YearEligibility))
-			regions, _ := json.Marshal(g.RemoteRegions)
-			if _, err := update.ExecContext(ctx, cls.Type, cls.Confidence, t.RoleType, string(years), optionalUnixMilli(t.OpensAt), t.Sponsorship,
-				g.Level, g.Function, g.EmploymentType, g.Workplace, string(regions), j.id); err != nil {
-				return err
-			}
-		}
 	}
+	return nil
 }
 
-func nextUntagged(ctx context.Context, tx *sql.Tx) ([]untaggedJob, error) {
+func selectJobs(ctx context.Context, tx *sql.Tx, where string, args ...any) ([]untaggedJob, error) {
 	rows, err := tx.QueryContext(ctx, `SELECT id, title, description_md, COALESCE(posted_at, first_seen_at),
 		locations_raw, country_codes, work_mode
-		FROM jobs WHERE role_type IS NULL LIMIT ?`, tagBatch)
+		FROM jobs WHERE `+where+` LIMIT ?`, append(args, tagBatch)...)
 	if err != nil {
 		return nil, err
 	}

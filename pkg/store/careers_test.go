@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"strconv"
 	"testing"
 
 	"tadpole.work/tadpole/pkg/normalize"
@@ -57,5 +58,45 @@ func TestCareersTagsAreWrittenAndBackfilled(t *testing.T) {
 	assertTagged("after a tagger version change")
 	if v, _ := s.Setting(ctx, careersTaggerSetting); v == "0" {
 		t.Fatal("tagger version was not recorded")
+	}
+}
+
+func TestRetagCoversEveryBatch(t *testing.T) {
+	ctx := context.Background()
+	s, _ := openTemp(t)
+	ids := seedCompanies(t, s, 1)
+	if err := s.CreateRun(ctx, "run1", "manual"); err != nil {
+		t.Fatal(err)
+	}
+	total := 2*tagBatch + 1
+	jobs := make([]normalize.Job, total)
+	listed := make([]string, total)
+	for i := range jobs {
+		listed[i] = strconv.Itoa(i)
+		jobs[i] = job(listed[i], "Spring Week 2027", "gb:london", "GB", "For first year students.")
+		jobs[i].RuleType = "spring_week"
+	}
+	if _, err := s.RecordCrawl(ctx, CrawlOutcome{RunID: "run1", CompanyID: ids[0], Status: "ok",
+		ListedExternalIDs: listed, Jobs: jobs}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.write.ExecContext(ctx, `UPDATE jobs SET role_type = 'other'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetSetting(ctx, careersTaggerSetting, "0"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Retag(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var stale int
+	if err := s.read.QueryRowContext(ctx, `SELECT COUNT(*) FROM jobs WHERE role_type = 'other'`).Scan(&stale); err != nil {
+		t.Fatal(err)
+	}
+	if stale != 0 {
+		t.Fatalf("%d of %d jobs kept their old tags", stale, total)
+	}
+	if v, _ := s.Setting(ctx, careersTaggerSetting); v != taggerVersion {
+		t.Fatalf("tagger version = %q, want %q", v, taggerVersion)
 	}
 }
