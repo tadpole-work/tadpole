@@ -25,6 +25,7 @@ var commands = []command{
 	{"search", "search crawled jobs", runSearch},
 	{"add", "find the job board behind a careers URL or slug and track it", runDiscover},
 	{"discover", "same as add", runDiscover},
+	{"harvest", "list every employer board on a hiring platform as a seed CSV", runHarvest},
 	{"sync", "pull the hosted job feed (needs a license key)", runSync},
 	{"companies", "list the employers being crawled", runCompanies},
 	{"profile", "show, set or validate the application profile", runProfile},
